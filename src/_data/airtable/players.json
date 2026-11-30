@@ -1,6 +1,6 @@
 {
   "table": "Players",
-  "syncedAt": "2026-08-19T21:44:08.639110+00:00",
+  "syncedAt": "2026-11-30T22:00:16.365764+00:00",
   "count": 39,
   "records": [
     {
@@ -191,7 +191,7 @@
       "fields": {
         "Featured": true,
         "Player ID": 3,
-        "Room Count": 96,
+        "Room Count": 98,
         "Game (from Rooms)": [
           "Magnifico",
           "Legend of the Yeti",
@@ -288,7 +288,9 @@
           "Cativeiro",
           "Stranger Mystery",
           "Casa da Moeda",
-          "Gotham"
+          "Gotham",
+          "Cursed Carnival",
+          "Arcane Library"
         ],
         "Name": "Tyler",
         "Experiences": [
@@ -393,7 +395,9 @@
           "recMhyzbt4awQiy0o",
           "rec3hMjr6Lqyx6zSW",
           "rec9xpViH8eab9bMN",
-          "recxK57kjoEHd4sUK"
+          "recxK57kjoEHd4sUK",
+          "recFxx51ndnDKIKiZ",
+          "receUw57ZHU72ubPb"
         ]
       }
     },
@@ -459,7 +463,7 @@
       "fields": {
         "Featured": true,
         "Player ID": 1,
-        "Room Count": 105,
+        "Room Count": 107,
         "Game (from Rooms)": [
           "Lost Island of the Voodoo Queen",
           "Legend of the Yeti",
@@ -565,7 +569,9 @@
           "Cativeiro",
           "Stranger Mystery",
           "The Taxidermist",
-          "Zone 51"
+          "Zone 51",
+          "Cursed Carnival",
+          "Arcane Library"
         ],
         "Name": "Tammy",
         "Experiences": [
@@ -685,7 +691,9 @@
           "recMhyzbt4awQiy0o",
           "rec3hMjr6Lqyx6zSW",
           "rec1C694RVHvg5hTa",
-          "rec5FWOQtiqRlUmbs"
+          "rec5FWOQtiqRlUmbs",
+          "recFxx51ndnDKIKiZ",
+          "receUw57ZHU72ubPb"
         ]
       }
     },
@@ -819,7 +827,7 @@
       "fields": {
         "Featured": true,
         "Player ID": 2,
-        "Room Count": 103,
+        "Room Count": 105,
         "Game (from Rooms)": [
           "Screaming Metal",
           "Legend of the Yeti",
@@ -923,7 +931,9 @@
           "Cativeiro",
           "Stranger Mystery",
           "Casa da Moeda",
-          "Gotham"
+          "Gotham",
+          "Cursed Carnival",
+          "Arcane Library"
         ],
         "Name": "Jamie",
         "Experiences": [
@@ -1049,7 +1059,9 @@
           "recMhyzbt4awQiy0o",
           "rec3hMjr6Lqyx6zSW",
           "rec9xpViH8eab9bMN",
-          "recxK57kjoEHd4sUK"
+          "recxK57kjoEHd4sUK",
+          "recFxx51ndnDKIKiZ",
+          "receUw57ZHU72ubPb"
         ]
       }
     },
