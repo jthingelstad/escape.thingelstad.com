@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { buildLlmsTxt, buildRoomsExport } = require('../lib/open-data');
+const { ROOMS_EXPORT_VERSION, buildLlmsTxt, buildRoomsExport } = require('../lib/open-data');
 const { llmsShapeProblems } = require('./llms-shape.cjs');
 
 function makeRoom({ number, date, status, game = `Room ${number}`, trips = [], photo = 'team.jpeg' }) {
@@ -54,6 +54,119 @@ test('rooms export lists played rooms newest first and leaves out scheduled room
   assert.equal(room.reviews[0].best_thing, true);
   assert.equal(JSON.stringify(data).includes('team.jpeg'), false);
   assert.equal(JSON.stringify(data).includes('room-1"'), false, 'Airtable ids stay out');
+});
+
+// The fields the thingelstad.com MCP reads from /rooms.json (its escape_rooms, escape_room and
+// escape_stats tools), with the types it expects. This is the version 1 contract: a field may be
+// added freely, but one of these renamed, removed or retyped is version 2, made in step with the
+// MCP (AGENTS.md, "Open data").
+const STRING = 'string';
+const NUMBER = 'number';
+const NULL = 'null';
+const ROOMS_CONTRACT = {
+  version: [NUMBER],
+  updated: [STRING, NULL],
+  rooms: ['array']
+};
+const ROOM_CONTRACT = {
+  number: [NUMBER],
+  url: [STRING],
+  game: [STRING],
+  date: [STRING],
+  status: [STRING],
+  time_left_minutes: [NUMBER, NULL],
+  company: [STRING, NULL],
+  location: ['object', NULL],
+  players: ['array'],
+  trips: ['array'],
+  lists: ['array'],
+  awards: ['array'],
+  themes: ['array'],
+  official_url: [STRING, NULL],
+  blog_url: [STRING, NULL],
+  morty_url: [STRING, NULL],
+  notes: [STRING, NULL],
+  commentary: [STRING, NULL],
+  rating: ['object'],
+  reviews: ['array']
+};
+const LOCATION_CONTRACT = {
+  name: [STRING, NULL],
+  city: [STRING, NULL],
+  region: [STRING, NULL],
+  country: [STRING, NULL],
+  lat: [NUMBER, NULL],
+  lng: [NUMBER, NULL]
+};
+const LINK_CONTRACT = { name: [STRING], url: [STRING] };
+const AWARD_CONTRACT = { name: [STRING], organization: [STRING, NULL], year: [NUMBER, STRING, NULL], url: [STRING, NULL] };
+const RATING_CONTRACT = { average: [NUMBER, NULL], count: [NUMBER], best_things: [NUMBER] };
+const REVIEW_CONTRACT = {
+  player: [STRING, NULL],
+  rating: [NUMBER, NULL],
+  gameplay: [STRING, NULL],
+  atmosphere: [STRING, NULL],
+  experience: [STRING, NULL],
+  best_thing: ['boolean'],
+  comments: [STRING, NULL]
+};
+
+function typeOf(value) {
+  if (value === null) return NULL;
+  if (Array.isArray(value)) return 'array';
+  return typeof value;
+}
+
+function check(problems, where, record, contract) {
+  for (const [key, types] of Object.entries(contract)) {
+    if (!Object.hasOwn(record, key)) problems.push(`${where}.${key} is missing`);
+    else if (!types.includes(typeOf(record[key]))) problems.push(`${where}.${key} is ${typeOf(record[key])}, not ${types.join(' or ')}`);
+  }
+}
+
+function contractProblems(data) {
+  const problems = [];
+  check(problems, 'file', data, ROOMS_CONTRACT);
+  if (data.version !== ROOMS_EXPORT_VERSION) problems.push(`version is ${data.version}, not ${ROOMS_EXPORT_VERSION}`);
+  for (const [index, room] of (data.rooms || []).entries()) {
+    const where = `rooms[${index}]`;
+    check(problems, where, room, ROOM_CONTRACT);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(room.date)) problems.push(`${where}.date is not YYYY-MM-DD`);
+    if (!/^https:\/\/escape\.thingelstad\.com\/room\/\d{4}-\d{2}-\d{2}\/[^/]+\/$/.test(room.url)) {
+      problems.push(`${where}.url is not a /room/<date>/<slug>/ page`);
+    }
+    if (room.status === 'Scheduled') problems.push(`${where} is a scheduled room`);
+    if (room.location) check(problems, `${where}.location`, room.location, LOCATION_CONTRACT);
+    for (const player of room.players || []) if (typeof player !== STRING) problems.push(`${where}.players holds a ${typeOf(player)}`);
+    for (const theme of room.themes || []) if (typeof theme !== STRING) problems.push(`${where}.themes holds a ${typeOf(theme)}`);
+    (room.trips || []).forEach((trip, i) => check(problems, `${where}.trips[${i}]`, trip, LINK_CONTRACT));
+    (room.lists || []).forEach((list, i) => check(problems, `${where}.lists[${i}]`, list, LINK_CONTRACT));
+    (room.awards || []).forEach((award, i) => check(problems, `${where}.awards[${i}]`, award, AWARD_CONTRACT));
+    if (room.rating) check(problems, `${where}.rating`, room.rating, RATING_CONTRACT);
+    (room.reviews || []).forEach((review, i) => check(problems, `${where}.reviews[${i}]`, review, REVIEW_CONTRACT));
+  }
+  // Newest first, by date then room number: the MCP reverses it for streaks.
+  for (let index = 1; index < (data.rooms || []).length; index += 1) {
+    const [newer, older] = [data.rooms[index - 1], data.rooms[index]];
+    if (newer.date < older.date || (newer.date === older.date && newer.number < older.number)) {
+      problems.push(`rooms[${index}] is out of order (newest first)`);
+    }
+  }
+  return problems;
+}
+
+test('rooms export keeps the version 1 contract the thingelstad.com MCP reads', () => {
+  const data = buildRoomsExport(catalog);
+  assert.equal(data.version, 1);
+  assert.deepEqual(contractProblems(data), []);
+
+  const renamed = JSON.parse(JSON.stringify(data));
+  renamed.rooms[0].time_left = renamed.rooms[0].time_left_minutes;
+  delete renamed.rooms[0].time_left_minutes;
+  assert.deepEqual(contractProblems(renamed), ['rooms[0].time_left_minutes is missing'], 'a rename breaks the contract');
+  const retyped = JSON.parse(JSON.stringify(data));
+  retyped.rooms[0].players = [{ name: 'Jamie' }];
+  assert.deepEqual(contractProblems(retyped), ['rooms[0].players holds a object']);
 });
 
 test('llms.txt links the data files and every played room once', () => {
@@ -125,5 +238,6 @@ test('the built JSON Feed carries the same entries as the Atom feed', async () =
 
   const rooms = JSON.parse(content('/rooms.json'));
   assert.equal(rooms.rooms.length, rooms.counts.rooms);
+  assert.deepEqual(contractProblems(rooms), [], 'the built /rooms.json keeps the MCP contract');
   assert.match(content('/llms.txt'), /^# Escaping Things\n/);
 });
