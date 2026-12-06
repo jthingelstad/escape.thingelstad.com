@@ -169,6 +169,64 @@ test('rooms export keeps the version 1 contract the thingelstad.com MCP reads', 
   assert.deepEqual(contractProblems(retyped), ['rooms[0].players holds a object']);
 });
 
+// Every string in the file but free text (notes, commentary, review comments): names, themes,
+// places, links. None may carry a leading or trailing space, so an agent filtering on one matches.
+const FREE_TEXT = new Set(['notes', 'commentary', 'comments']);
+function strayWhitespace(data) {
+  const problems = [];
+  const walk = (value, where, key) => {
+    if (typeof value === 'string') {
+      if (FREE_TEXT.has(key) ? value !== value.trimEnd() : value !== value.trim()) {
+        problems.push(`${where} is ${JSON.stringify(value)}`);
+      }
+    } else if (Array.isArray(value)) {
+      value.forEach((item, index) => walk(item, `${where}[${index}]`, key));
+    } else if (value && typeof value === 'object') {
+      for (const [child, item] of Object.entries(value)) walk(item, `${where}.${child}`, child);
+    }
+  };
+  (data.rooms || []).forEach((room, index) => walk(room, `rooms[${index}]`));
+  return problems;
+}
+
+test('rooms export trims the strings Airtable kept with stray spaces, and keeps version 1', () => {
+  const room = makeRoom({ number: 5, date: '2025-08-01', status: 'Escaped', game: ' Zoltar Speaks ' });
+  room.themes = [{ name: 'Middle East ' }, { name: 'Heist' }];
+  room.players = [{ name: 'Jamie ' }, { name: 'Tammy' }];
+  room.company = { name: 'Puzzle Co ' };
+  room.location = { ...room.location, label: ' Puzzle Co (Minneapolis)', country: 'United States ' };
+  room.trips = [{ ...trip, name: 'Road Trip ' }];
+  room.awards = [{ name: 'Top Room ', organization: ' TERPECA', year: 2024, awardLink: null }];
+  room.notes = "Tyler's Birthday Escape Room!\n";
+  room.commentary = '  Indented *Markdown* stays.  ';
+  room.experiences = [{ player: { name: 'Jamie ' }, rating: 4, bestThings: false, comments: 'Simply amazing room.\n' }];
+  const blank = makeRoom({ number: 6, date: '2025-08-02', status: 'Escaped' });
+  blank.notes = ' \n';
+
+  const data = buildRoomsExport({ ...catalog, rooms: [blank, room, ...catalog.rooms] });
+  const exported = data.rooms.find((item) => item.number === 5);
+
+  assert.equal(data.version, 1, 'trimming values is not a field change');
+  assert.deepEqual(contractProblems(data), []);
+  assert.deepEqual(strayWhitespace(data), []);
+  assert.equal(exported.game, 'Zoltar Speaks');
+  assert.deepEqual(exported.themes, ['Middle East', 'Heist']);
+  assert.deepEqual(exported.players, ['Jamie', 'Tammy']);
+  assert.equal(exported.company, 'Puzzle Co');
+  assert.equal(exported.location.name, 'Puzzle Co (Minneapolis)');
+  assert.equal(exported.location.country, 'United States');
+  assert.equal(exported.trips[0].name, 'Road Trip');
+  assert.deepEqual(exported.awards[0], { name: 'Top Room', organization: 'TERPECA', year: 2024, url: null });
+  assert.equal(exported.notes, "Tyler's Birthday Escape Room!");
+  assert.equal(exported.commentary, '  Indented *Markdown* stays.', 'free text loses trailing whitespace only');
+  assert.equal(exported.reviews[0].player, 'Jamie');
+  assert.equal(exported.reviews[0].comments, 'Simply amazing room.');
+  assert.equal(data.rooms.find((item) => item.number === 6).notes, null, 'whitespace alone is no note');
+  assert.equal(data.counts.players, 2, '"Jamie " and "Jamie" are one player');
+
+  assert.notDeepEqual(strayWhitespace({ rooms: [{ themes: ['Middle East '] }] }), [], 'the check catches a stray space');
+});
+
 test('llms.txt links the data files and every played room once', () => {
   const text = buildLlmsTxt(catalog);
 
@@ -244,6 +302,7 @@ test('the built JSON Feed carries the same entries as the Atom feed', async () =
   const rooms = JSON.parse(content('/rooms.json'));
   assert.equal(rooms.rooms.length, rooms.counts.rooms);
   assert.deepEqual(contractProblems(rooms), [], 'the built /rooms.json keeps the MCP contract');
+  assert.deepEqual(strayWhitespace(rooms), [], 'no value in the built /rooms.json has stray whitespace');
   assert.match(content('/llms.txt'), /^# Escaping Things\n/);
 });
 
