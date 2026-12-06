@@ -181,6 +181,11 @@ test('llms.txt links the data files and every played room once', () => {
   assert.equal(text.match(/\/room\/2024-01-01\/room-1\//g).length, 1);
   assert.equal(text.includes('2099-01-01'), false);
   assert.equal(text.includes('team.jpeg'), false);
+  assert.match(
+    text,
+    /\n## MCP\n\n- \[thingelstad\.com MCP\]\(https:\/\/mcp\.thingelstad\.com\/\): .*Weekly Thing subscription/,
+    'the MCP is named, and what connecting takes'
+  );
 });
 
 test('llms.txt is in the shape the llmstxt.org parser reads, one link a line, names without brackets', () => {
@@ -240,4 +245,16 @@ test('the built JSON Feed carries the same entries as the Atom feed', async () =
   assert.equal(rooms.rooms.length, rooms.counts.rooms);
   assert.deepEqual(contractProblems(rooms), [], 'the built /rooms.json keeps the MCP contract');
   assert.match(content('/llms.txt'), /^# Escaping Things\n/);
+});
+
+test('the stats page and every footer say Escaping Things is in the thingelstad.com MCP', async () => {
+  const site = await pages();
+  const content = (url) => site.find((page) => page.url === url)?.content;
+
+  const stats = content('/stats/');
+  assert.match(stats, /href="https:\/\/mcp\.thingelstad\.com\/\?ref=escape-stats"/);
+  assert.match(stats, /Weekly Thing subscription, free or paid/, 'the stats note says what connecting takes');
+  for (const url of ['/', '/stats/', '/rooms/']) {
+    assert.match(content(url), /href="https:\/\/mcp\.thingelstad\.com\/\?ref=escape-footer"/, `${url} footer`);
+  }
 });

@@ -698,6 +698,12 @@
   grid-template-columns: minmax(0, 1fr) minmax(30rem, 0.8fr);
 }
 
+.stats-page .stats-mcp {
+  margin-top: var(--space-3);
+  color: var(--color-text-soft);
+  font-size: 0.95rem;
+}
+
 .stats-jump-nav {
   display: flex;
   flex-wrap: wrap;
