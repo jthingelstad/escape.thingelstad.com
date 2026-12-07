@@ -1,6 +1,6 @@
 ---
 title: Players
-description: The Escaping Things team roster and featured player pages.
+description: Who plays on the Escaping Things team.
 permalink: /players/
 ---
 {% extends "base.njk" %}
@@ -10,14 +10,13 @@ permalink: /players/
     <section class="page-intro">
       <div class="page-intro-copy">
         <h1 class="page-intro-title">Players</h1>
-        <p>The Escaping Things roster, with featured player pages for the members with fuller stories and notes.</p>
+        <p>Everyone who has played with the team.</p>
       </div>
     </section>
 
     <section class="featured-section">
       <div class="section-header">
-        <h2>Featured Players</h2>
-        <p>Players with dedicated pages, bios, notes, and linked room history.</p>
+        <h2>The team</h2>
       </div>
       <div class="featured-entity-grid">
         {% for player in featuredPlayers %}
@@ -32,8 +31,7 @@ permalink: /players/
     {% if nonFeaturedPlayers.length > 0 %}
     <section class="featured-section">
       <div class="section-header">
-        <h2>Supporting Players</h2>
-        <p>Other players in the log, shown here without standalone player pages.</p>
+        <h2>Also played</h2>
       </div>
       <div class="featured-entity-grid">
         {% for player in nonFeaturedPlayers %}

@@ -126,7 +126,7 @@ function updateEmptyState(count) {
     empty = document.createElement('div');
     empty.className = 'empty-state';
     const message = document.createElement('p');
-    message.textContent = 'No rooms match this combination yet.';
+    message.textContent = 'No rooms match these filters.';
     const clear = document.createElement('button');
     clear.className = 'btn';
     clear.type = 'button';

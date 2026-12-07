@@ -37,6 +37,16 @@
   color: var(--color-text-soft);
 }
 
+.featured-detail-byline {
+  margin: 0;
+  color: var(--color-text-soft);
+}
+
+.featured-detail-byline a {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
 .rich-text {
   display: grid;
   gap: var(--space-3);
@@ -995,7 +1005,6 @@
   align-items: end;
 }
 
-.page-intro-actions,
 .catalog-toolbar-actions,
 .search-overlay-actions,
 .section-header-with-link {

@@ -153,7 +153,6 @@ permalink: /room/{{ room.slug }}/
     <section class="room-stats-section" id="how-we-did" data-pagefind-ignore>
       <div class="section-header">
         <h2>How We Did <a class="heading-anchor" href="#how-we-did" aria-label="Link to How We Did">#</a></h2>
-        <p>A quick structural read on the result, the time, and how this room sits in the rest of the history.</p>
       </div>
       <div class="room-stats-grid">
             {% if room.timeLeft != null %}
@@ -164,23 +163,15 @@ permalink: /room/{{ room.slug }}/
               <div class="room-stat-label">Time Result</div>
               {% if room.stats.avgTimeLeft != null %}
               <div class="room-stat-compare">
-                Avg across all rooms: {{ room.stats.avgTimeLeft | formatTimeLeft }}
+                Our average: {{ room.stats.avgTimeLeft | formatTimeLeft }}
               </div>
               {% endif %}
             </div>
             <div class="room-stat-card">
               <div class="room-stat-value">{{ room.stats.timePercentile }}%</div>
-              <div class="room-stat-label">Time Percentile</div>
+              <div class="room-stat-label">Time vs. our other rooms</div>
               <div class="room-stat-compare">
-                {% if room.stats.timePercentile >= 75 %}
-                  Top performer — better than most rooms
-                {% elif room.stats.timePercentile >= 50 %}
-                  Above average time result
-                {% elif room.stats.timePercentile >= 25 %}
-                  Below average time result
-                {% else %}
-                  A tough one — bottom quartile
-                {% endif %}
+                More time left than in {{ room.stats.timePercentile }}% of our rooms
               </div>
             </div>
             {% endif %}
@@ -195,7 +186,7 @@ permalink: /room/{{ room.slug }}/
               </div>
               <div class="room-stat-label">Result</div>
               <div class="room-stat-compare">
-                Overall win rate: {{ room.stats.overallWinRate }}% across {{ room.stats.totalPlayed }} rooms
+                We win {{ room.stats.overallWinRate }}% of our rooms
               </div>
             </div>
 
@@ -203,9 +194,6 @@ permalink: /room/{{ room.slug }}/
             <div class="room-stat-card">
               <div class="room-stat-value">{{ room.stats.companyWins }}/{{ room.stats.companyTotal }}</div>
               <div class="room-stat-label">Wins at {{ room.company.name }}</div>
-              <div class="room-stat-compare">
-                {{ ((room.stats.companyWins / room.stats.companyTotal) * 100) | round }}% win rate at this company
-              </div>
             </div>
             {% endif %}
 
@@ -226,7 +214,6 @@ permalink: /room/{{ room.slug }}/
     <section class="room-ratings-section" id="team-ratings" data-pagefind-ignore>
       <div class="section-header">
         <h2>Team Ratings <a class="heading-anchor" href="#team-ratings" aria-label="Link to Team Ratings">#</a></h2>
-        <p>The qualitative side of the team log: scores, category notes, and favorite votes from Escaping Things.</p>
       </div>
       <div class="room-ratings-summary">
         {% if room.ratingSummary.average != null %}
@@ -242,7 +229,7 @@ permalink: /room/{{ room.slug }}/
         {% if room.ratingSummary.bestThingsCount > 0 %}
         <div class="room-rating-summary-card">
           <div class="room-rating-summary-value">{{ room.ratingSummary.bestThingsCount }}</div>
-          <div class="room-rating-summary-label">Favorite Votes</div>
+          <div class="room-rating-summary-label">Favorites</div>
         </div>
         {% endif %}
       </div>
@@ -268,7 +255,7 @@ permalink: /room/{{ room.slug }}/
             <span class="room-rating-chip">Experience: {{ experience.experience }}</span>
             {% endif %}
             {% if experience.bestThings %}
-            <span class="room-rating-chip room-rating-chip-best">Best Things</span>
+            <span class="room-rating-chip room-rating-chip-best">Favorite</span>
             {% endif %}
           </div>
           {% if experience.comments %}
@@ -287,7 +274,6 @@ permalink: /room/{{ room.slug }}/
     <section class="room-related-section" id="related-rooms">
       <div class="section-header">
         <h2>Related Rooms <a class="heading-anchor" href="#related-rooms" aria-label="Link to Related Rooms">#</a></h2>
-        <p>Picked from shared themes, people, awards, trips, lists, places, and outcomes.</p>
       </div>
       <div class="room-grid">
         {% for other in room.stats.relatedRooms %}
