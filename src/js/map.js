@@ -158,7 +158,7 @@ function getCurrentFilters() {
 
 function updateMapSummary(filters, rooms, mappable) {
   const missing = rooms.length - mappable.length;
-  document.getElementById('map-results').textContent = `${mappable.length} mapped room${mappable.length === 1 ? '' : 's'}${missing ? ` · ${missing} without coordinates` : ''}`;
+  document.getElementById('map-results').textContent = `${mappable.length} room${mappable.length === 1 ? '' : 's'} on the map${missing ? ` · ${missing} not shown` : ''}`;
   document.getElementById('filter-apply').textContent = `Show ${mappable.length} location${mappable.length === 1 ? '' : 's'}`;
 
   const activeCount = FILTER_FIELDS.filter((field) => {

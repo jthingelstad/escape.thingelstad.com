@@ -1,6 +1,6 @@
 ---
 title: Escaping Things
-description: The Escaping Things escape room team.
+description: Every escape room our team has played since 2016.
 permalink: /index.html
 bodyClass: page-home
 ---
@@ -13,19 +13,13 @@ bodyClass: page-home
     <section class="page-intro page-intro-home">
       <div class="page-intro-copy">
         <h1 class="page-intro-title p-name">Escaping Things</h1>
-        <p>Escaping Things is our escape room team log, following the rooms, trips, places, ratings, and standout moments that shaped the run.</p>
-        <div class="page-intro-actions">
-          <a href="/rooms/" class="btn btn-teal" data-tinylytics-event="home.browse-rooms">Browse Rooms</a>
-          <a href="/map/" class="btn" data-tinylytics-event="home.explore-map">Explore the Map</a>
-          <a href="/search/" class="btn" data-tinylytics-event="home.search">Search the Log</a>
-        </div>
+        <p>Every escape room our team has played since 2016, with our ratings, reviews and the trips we took to play them.</p>
       </div>
       <div class="stats-row" id="hero-stats">
         <div class="stat-item"><span class="stat-number">{{ stats.totalPlayed }}</span><div class="stat-label">Rooms Played</div></div>
-        {% if stats.latestCompleted %}<div class="stat-item"><span class="stat-number">#{{ stats.latestCompleted.number }}</span><div class="stat-label">Latest Log Number</div></div>{% endif %}
-        {% if stats.scheduledRooms > 0 %}<div class="stat-item"><span class="stat-number">{{ stats.scheduledRooms }}</span><div class="stat-label">Scheduled Next</div></div>{% endif %}
+        {% if stats.scheduledRooms > 0 %}<div class="stat-item"><span class="stat-number">{{ stats.scheduledRooms }}</span><div class="stat-label">Scheduled</div></div>{% endif %}
         <div class="stat-item"><span class="stat-number">{{ stats.countryCount }}</span><div class="stat-label">Countries</div></div>
-        <div class="stat-item"><span class="stat-number">{{ stats.yearsActive }}</span><div class="stat-label">Years Active</div></div>
+        <div class="stat-item"><span class="stat-number">{{ stats.yearsActive }}</span><div class="stat-label">Years</div></div>
       </div>
     </section>
 
@@ -34,7 +28,6 @@ bodyClass: page-home
       <div class="section-header section-header-with-link">
         <div>
           <h2>Up Next</h2>
-          <p>Scheduled rooms that are part of the public log but have not been played yet.</p>
         </div>
         <a href="/rooms/?status=Scheduled" class="section-more-link">View scheduled rooms →</a>
       </div>
@@ -52,7 +45,6 @@ bodyClass: page-home
       <div class="section-header section-header-with-link">
         <div>
           <h2>Recent Rooms</h2>
-          <p>The latest completed entries from the team log.</p>
         </div>
         <a href="/rooms/" class="section-more-link">Browse all rooms →</a>
       </div>
@@ -67,8 +59,7 @@ bodyClass: page-home
 
     <section class="featured-entities-section">
       <div class="section-header">
-        <h2>Featured Paths</h2>
-        <p>Curated, stable entry points into the trips and people behind the room log.</p>
+        <h2>Trips and players</h2>
       </div>
       <div class="home-path-grid">
         <div class="home-path-group">

@@ -19,32 +19,22 @@ permalink: /list/{{ list.slug }}/
     <section class="featured-detail-hero">
       <div>
         <h1>{{ list.name }}</h1>
+        {% if list.player or list.trip %}
+        <p class="featured-detail-byline" data-pagefind-ignore>
+          {%- if list.player %}A list by <a href="{{ list.player | entityUrl('player') }}" data-tinylytics-event="list-page.player" data-tinylytics-event-value="{{ list.player.name }}">{{ list.player.name }}</a>{% endif %}
+          {%- if list.player and list.trip %}, from the {% elif list.trip %}From the {% endif %}
+          {%- if list.trip %}<a href="{{ list.trip | entityUrl('trip') }}" data-tinylytics-event="list-page.trip" data-tinylytics-event-value="{{ list.trip.name }}">{{ list.trip.name }}</a> trip{% endif %}
+        </p>
+        {% endif %}
         {% if list.notes %}
         <div class="featured-detail-copy rich-text">{{ list.notes | richText | safe }}</div>
         {% endif %}
       </div>
     </section>
 
-    {% if list.player or list.trip %}
-    <section class="featured-detail-meta" id="attached-to">
-      <div class="section-header">
-        <h2 data-pagefind-ignore>Attached To <a class="heading-anchor" href="#attached-to" aria-label="Link to Attached To">#</a></h2>
-      </div>
-      <div class="entity-chip-row">
-        {% if list.player %}
-        <a href="{{ list.player | entityUrl('player') }}" class="{{ list.player | entityChipClass('player') }}" data-tinylytics-event="list-page.player" data-tinylytics-event-value="{{ list.player.name }}">{{ list.player.name }}</a>
-        {% endif %}
-        {% if list.trip %}
-        <a href="{{ list.trip | entityUrl('trip') }}" class="{{ list.trip | entityChipClass('trip') }}" data-tinylytics-event="list-page.trip" data-tinylytics-event-value="{{ list.trip.name }}">{{ list.trip.name }}</a>
-        {% endif %}
-      </div>
-    </section>
-    {% endif %}
-
     <section id="rooms">
       <div class="section-header">
         <h2 data-pagefind-ignore>Rooms <a class="heading-anchor" href="#rooms" aria-label="Link to Rooms">#</a></h2>
-        <p>Ranked in list order, with commentary where it was recorded.</p>
       </div>
       {% if list.entries.length > 0 %}
       <div class="list-entry-stack">
@@ -84,7 +74,7 @@ permalink: /list/{{ list.slug }}/
       </div>
       {% else %}
       <div class="empty-state-card">
-        <p>No public rooms are attached to this list yet.</p>
+        <p>No rooms on this list yet.</p>
       </div>
       {% endif %}
     </section>

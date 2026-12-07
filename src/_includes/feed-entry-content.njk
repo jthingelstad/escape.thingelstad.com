@@ -9,7 +9,7 @@
       <p><em>{{ entry.room.notes | e }}</em></p>
       {%- endif %}
       {%- if entry.room.ratingSummary and entry.room.ratingSummary.average != null %}
-      <p>The team rated this room <strong>{{ entry.room.ratingSummary.average | formatRating }}/5</strong> across {{ entry.room.ratingSummary.count }} review{% if entry.room.ratingSummary.count != 1 %}s{% endif %}{% if entry.room.ratingSummary.bestThingsCount > 0 %}, with {{ entry.room.ratingSummary.bestThingsCount }} “Best Things” vote{% if entry.room.ratingSummary.bestThingsCount != 1 %}s{% endif %}{% endif %}.</p>
+      <p>The team rated this room <strong>{{ entry.room.ratingSummary.average | formatRating }}/5</strong> across {{ entry.room.ratingSummary.count }} review{% if entry.room.ratingSummary.count != 1 %}s{% endif %}{% if entry.room.ratingSummary.bestThingsCount > 0 %}, and {{ entry.room.ratingSummary.bestThingsCount }} of us named it a favorite{% endif %}.</p>
       {%- endif %}
       {%- for experience in entry.room.experiences %}
       {%- if experience.comments %}
