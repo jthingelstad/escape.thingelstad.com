@@ -77,7 +77,6 @@ Each room carries resolved relations and derived fields such as:
 - `/map/` filterable map
 - `/stats/` stats and charts
 - `/search/?q=<query>` shareable full-text search
-- `/featured/` featured hub
 - `/trips/` featured trip index
 - `/players/` team roster and featured player index
 - `/room/<room-slug>/`

@@ -24,7 +24,7 @@ test('the redirect map names every redirect page, and nothing else', () => {
   assert.ok(Object.keys(pages).length > 100, `only ${Object.keys(pages).length} redirect pages`);
   assert.deepEqual(map, pages);
   for (const [from, to] of Object.entries(map)) {
-    assert.match(from, /^\/room\/.+\/$/);
+    assert.match(from, /^\/(room\/.+|featured)\/$/);
     assert.ok(files.includes(to.slice(1) + 'index.html'), `${from} points at ${to}, which the build does not write`);
   }
 });
