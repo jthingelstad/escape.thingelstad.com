@@ -108,6 +108,13 @@
   align-items: center;
 }
 
+/* display: flex above would otherwise beat the hidden attribute the footer script sets while
+   Tinylytics has no numbers (blocked, or not loaded yet), leaving "Visitors from" with nothing. */
+.footer-countries[hidden],
+.footer-hits[hidden] {
+  display: none;
+}
+
 .footer-label,
 .footer-sep {
   color: var(--color-text-muted);

@@ -5,8 +5,8 @@
       <span class="tinylytics_countries" data-tinylytics-value></span>
     </div>
     <div class="footer-meta">
-      <span class="footer-hits" data-tinylytics-container hidden><span class="tinylytics_hits" data-tinylytics-value></span> visits</span>
-      <span class="footer-sep" aria-hidden="true">&middot;</span>
+      {#- The separator after the visits sits inside their container, so it goes when they do. #}
+      <span class="footer-hits" data-tinylytics-container hidden><span class="tinylytics_hits" data-tinylytics-value></span> visits <span class="footer-sep" aria-hidden="true">&middot;</span></span>
       <a href="https://creativecommons.org/licenses/by-sa/4.0/" class="footer-license" rel="license">CC BY-SA 4.0</a>
       <span class="footer-sep">&middot;</span>
       <a href="/feed.xml" class="footer-feed" type="application/atom+xml">Feed</a>
