@@ -385,6 +385,13 @@
   font-family: var(--font-body);
 }
 
+/* OpenStreetMap's tiles are light. Inverting them, and turning the hue back round so water stays
+   blue, puts the map on the site's dark ground; the markers sit in another pane and keep their
+   colours. */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.6);
+}
+
 .custom-marker {
   background: transparent;
   border: 0;

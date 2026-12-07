@@ -73,6 +73,18 @@ export function statusBadgeHtml(status) {
   return `<span class="status-badge ${config.cssClass}">${config.label}</span>`;
 }
 
+// The base map for the rooms map and the trip route maps: OpenStreetMap's own tiles, which need
+// no key (CARTO's dark tiles began answering "API KEY REQUIRED" in 2026). Their usage policy asks
+// for the attribution below and a Referer, which the site's strict-origin-when-cross-origin
+// referrer policy sends. The tiles are light; .leaflet-tile-pane in pages.css darkens them to sit
+// on the dark site, and the markers, outside that pane, keep their colours.
+export function addBaseMap(map) {
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  }).addTo(map);
+}
+
 export const NAV_BREAKPOINT = 860;
 
 export const FILTER_FIELDS = [
