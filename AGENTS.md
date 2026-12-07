@@ -101,7 +101,6 @@ Featured pages exist only for records with Airtable `Featured = true`:
 
 - `/player/{slug}/`
 - `/trip/{slug}/`
-- `/featured/`
 
 Non-featured players and trips remain metadata and should link to filtered list views.
 Awards and themes are always metadata (no standalone pages) and link to filtered list views.
@@ -176,7 +175,7 @@ The old tag model and the old `q` omnibox search are gone and should not be rein
 - `/list/{slug}/` — standalone list pages
 - `/room/{date}/{room-slug}/` — canonical room detail pages
 - `/room/{legacy-id-slug}/` — redirect-only compatibility routes
-- `/featured/` and featured entity pages
+- `/featured/` — redirect-only: the hub retired 2026-12-07 and 301s to `/`, whose "Trips and players" section shows the same
 - `/feed.xml` — Atom feed
 - `/feed.json` — JSON Feed 1.1 of the same entries
 - `/rooms.json` — every played room as open data
@@ -233,7 +232,7 @@ made from (main after the sync's commit). `scripts/update.sh` pushes, so `deploy
 
 **Legacy room routes are real 301s.** The build writes `_redirects.json` (`src/redirects-map.njk`, from
 the same `legacyRooms` data as `room-legacy.njk`): every `/room/<Room-ID>-<name>/` route and room route
-alias, path to room. Each deploy copies it into the distribution's CloudFront key value store, and the
+alias, path to room, plus the retired `/featured/` hub to `/` (`featured-moved.njk`). Each deploy copies it into the distribution's CloudFront key value store, and the
 viewer-request function (`infra/viewer-request.mjs`) answers those paths with a 301 that keeps the query
 string. The same function sends a bare path to its slash form and serves `index.html` for directory
 URLs; the extensionless files it passes through are listed in its `FILES` (none today). The
