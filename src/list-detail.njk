@@ -18,7 +18,6 @@ permalink: /list/{{ list.slug }}/
   <main class="container page-content featured-detail-page" id="main-content" data-pagefind-body data-pagefind-meta="type:list">
     <section class="featured-detail-hero">
       <div>
-        <div class="eyebrow">Curated list · {{ list.entries.length }} rooms</div>
         <h1>{{ list.name }}</h1>
         {% if list.notes %}
         <div class="featured-detail-copy rich-text">{{ list.notes | richText | safe }}</div>
@@ -63,11 +62,12 @@ permalink: /list/{{ list.slug }}/
           </a>
           <div class="list-entry-copy">
             <div class="list-entry-header">
-              <div class="list-entry-kicker">Room #{{ entry.room.number }} · {{ entry.room.status }}</div>
               <h3 class="list-entry-title">
                 <a href="{{ roomHref }}" data-tinylytics-event="list-page.view-room" data-tinylytics-event-value="{{ entry.room.game }}">{{ entry.room.game }}</a>
               </h3>
               <div class="list-entry-meta">
+                <span>Room #{{ entry.room.number }}</span>
+                {% if entry.room.status %}<span>{{ entry.room.status }}</span>{% endif %}
                 {% if entry.room.company %}<span>{{ entry.room.company.name }}</span>{% endif %}
                 {% if entry.room.date %}<span>{{ entry.room.date | formatDate }}</span>{% endif %}
                 {% set loc = entry.room.location | formatLocation %}

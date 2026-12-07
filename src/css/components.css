@@ -1,15 +1,3 @@
-.feature-tile-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
 .page-intro,
 .featured-detail-hero,
 .room-hero,
@@ -1000,16 +988,6 @@
 }
 
 /* Shared interaction refinements */
-
-.eyebrow,
-.list-entry-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
 
 .page-intro-compact,
 .featured-detail-hero {

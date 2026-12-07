@@ -17,7 +17,6 @@ permalink: /player/{{ player.slug }}/
   <main class="container page-content featured-detail-page" id="main-content" data-pagefind-body data-pagefind-meta="type:player">
     <section class="featured-detail-hero">
       <div>
-        <div class="eyebrow">Featured player</div>
         <h1>{{ player.name }}</h1>
         {% if player.bio %}
         <div class="featured-detail-copy rich-text">{{ player.bio | richText | safe }}</div>
@@ -38,7 +37,6 @@ permalink: /player/{{ player.slug }}/
       <div class="list-summary-grid">
         {% for list in player.lists %}
         <a href="{{ list | entityUrl('list') }}" class="list-summary-card" data-tinylytics-event="player.list" data-tinylytics-event-value="{{ list.name }}">
-          <div class="feature-tile-kicker">List</div>
           <h3>{{ list.name }}</h3>
           <p>{{ list.roomCount }} room{{ '' if list.roomCount == 1 else 's' }}</p>
         </a>

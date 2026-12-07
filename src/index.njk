@@ -12,7 +12,6 @@ bodyClass: page-home
   <main class="container page-content h-feed" id="main-content" data-pagefind-ignore>
     <section class="page-intro page-intro-home">
       <div class="page-intro-copy">
-        <div class="eyebrow">Escape room team log</div>
         <h1 class="page-intro-title p-name">Escaping Things</h1>
         <p>Escaping Things is our escape room team log, following the rooms, trips, places, ratings, and standout moments that shaped the run.</p>
         <div class="page-intro-actions">
@@ -34,7 +33,6 @@ bodyClass: page-home
     <section id="up-next">
       <div class="section-header section-header-with-link">
         <div>
-          <div class="eyebrow">On the calendar</div>
           <h2>Up Next</h2>
           <p>Scheduled rooms that are part of the public log but have not been played yet.</p>
         </div>
@@ -53,7 +51,6 @@ bodyClass: page-home
     <section id="recent-rooms">
       <div class="section-header section-header-with-link">
         <div>
-          <div class="eyebrow">Recently played</div>
           <h2>Recent Rooms</h2>
           <p>The latest completed entries from the team log.</p>
         </div>
@@ -70,7 +67,6 @@ bodyClass: page-home
 
     <section class="featured-entities-section">
       <div class="section-header">
-        <div class="eyebrow">Go deeper</div>
         <h2>Featured Paths</h2>
         <p>Curated, stable entry points into the trips and people behind the room log.</p>
       </div>
@@ -80,7 +76,6 @@ bodyClass: page-home
           <div class="featured-entity-grid">
             {% for trip in catalog.featured.trips %}
               <a href="{{ trip | entityUrl('trip') }}" class="feature-tile feature-tile-trip" data-tinylytics-event="home.view-trip" data-tinylytics-event-value="{{ trip.name }}">
-                <div class="feature-tile-kicker">Trip</div>
                 <h3>{{ trip.name }}</h3>
                 <p>{{ trip.roomCount }} room{{ '' if trip.roomCount == 1 else 's' }}</p>
               </a>
@@ -92,7 +87,6 @@ bodyClass: page-home
           <div class="featured-entity-grid">
             {% for player in catalog.featured.players %}
               <a href="{{ player | entityUrl('player') }}" class="feature-tile feature-tile-player" data-tinylytics-event="home.view-player" data-tinylytics-event-value="{{ player.name }}">
-                <div class="feature-tile-kicker">Player</div>
                 <h3>{{ player.name }}</h3>
                 <p>{{ player.roomCount }} room{{ '' if player.roomCount == 1 else 's' }}</p>
               </a>
