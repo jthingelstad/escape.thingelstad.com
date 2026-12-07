@@ -18,7 +18,6 @@ permalink: /trips/
       <div class="featured-entity-grid">
         {% for trip in catalog.featured.trips %}
           <a href="{{ trip | entityUrl('trip') }}" class="feature-tile feature-tile-trip" data-tinylytics-event="trips.view-trip" data-tinylytics-event-value="{{ trip.name }}">
-            <div class="feature-tile-kicker">Trip</div>
             <h3>{{ trip.name }}</h3>
             <p>{{ trip.roomCount }} room{{ '' if trip.roomCount == 1 else 's' }}</p>
           </a>

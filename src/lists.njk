@@ -18,7 +18,6 @@ permalink: /lists/
       <div class="list-summary-grid">
         {% for list in catalog.lists %}
         <a href="{{ list | entityUrl('list') }}" class="list-summary-card" data-tinylytics-event="lists.view-list" data-tinylytics-event-value="{{ list.name }}">
-          <div class="feature-tile-kicker">List</div>
           <h3>{{ list.name }}</h3>
           <p>{{ list.roomCount }} room{{ '' if list.roomCount == 1 else 's' }}</p>
           {% if list.player or list.trip %}
