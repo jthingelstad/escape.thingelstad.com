@@ -147,7 +147,7 @@ function renderRoomsPerYear(data) {
           borderRadius: 3
         },
         {
-          label: 'Try Again',
+          label: 'Try again',
           data: data.tryAgain,
           backgroundColor: chartColors.red,
           borderRadius: 3

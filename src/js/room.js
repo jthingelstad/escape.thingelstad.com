@@ -16,13 +16,13 @@ function getSafeReturnPath() {
 }
 
 function returnLabel(path) {
-  if (path === '/') return 'Back Home';
-  if (path.startsWith('/map/')) return 'Back to Map';
-  if (path.startsWith('/trip/')) return 'Back to Trip';
-  if (path.startsWith('/list/')) return 'Back to List';
-  if (path.startsWith('/player/')) return 'Back to Player';
-  if (path.startsWith('/rooms/') && path.includes('?')) return 'Back to Filtered Rooms';
-  return 'All Rooms';
+  if (path === '/') return 'Back home';
+  if (path.startsWith('/map/')) return 'Back to the map';
+  if (path.startsWith('/trip/')) return 'Back to the trip';
+  if (path.startsWith('/list/')) return 'Back to the list';
+  if (path.startsWith('/player/')) return 'Back to the player';
+  if (path.startsWith('/rooms/') && path.includes('?')) return 'Back to your filters';
+  return 'All rooms';
 }
 
 function initRoomContext() {

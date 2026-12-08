@@ -48,9 +48,10 @@
         <span class="room-card-badge-number">{{ badgeNumber }}</span>
       </div>
       {% endif %}
-      {% if room.status %}
+      {#- Escaped is the usual result, so only the exceptions carry a pill (Jamie, 2026-12-07). #}
+      {% if room.status and room.status != 'Escaped' %}
       <span class="room-card-status{% if room.status == 'Escaped' %} status-escaped{% elif room.status == 'Try again' %} status-try-again{% elif room.status == 'Completed' %} status-completed{% elif room.status == 'Scheduled' %} status-scheduled{% endif %}">
-        {% if room.status == 'Try again' %}Try Again{% else %}{{ room.status }}{% endif %}
+        {{ room.status }}
       </span>
       {% endif %}
     </div>
@@ -68,7 +69,7 @@
       {% if (room.awards and room.awards.length) or (room.ratingSummary and room.ratingSummary.average) %}
       <div class="room-card-meta-row">
         {%- if room.awards and room.awards.length %}
-        <span class="room-card-awards-inline">🏆 {{ room.awards.length }}</span>
+        <span class="room-card-awards-inline">{{ room.awards.length }} award{{ "" if room.awards.length == 1 else "s" }}</span>
         {%- endif %}
         {%- if room.ratingSummary and room.ratingSummary.average %}
         <span class="room-card-rating">{{ room.ratingSummary.average | starRating }}</span>

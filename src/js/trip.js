@@ -4,76 +4,66 @@ function getStatusClass(status) {
   return STATUS_CONFIG[status]?.markerClass || 'trip-route-marker-completed';
 }
 
-function offsetDuplicateStops(stops) {
-  const counts = new Map();
+// Rooms at one company share its coordinates (two at Escape World, three at Cabinet Mysteriis), so
+// their markers sat on top of each other. Stops at one place become one marker, numbered with
+// every stop it holds ("2-3", or "5, 7" when the trip went back), whose popup lists each room.
+function groupStopsByPlace(stops) {
+  const places = new Map();
   stops.forEach((stop) => {
     const key = `${stop.location.lat},${stop.location.lng}`;
-    counts.set(key, (counts.get(key) || 0) + 1);
+    if (!places.has(key)) places.set(key, { lat: stop.location.lat, lng: stop.location.lng, stops: [] });
+    places.get(key).stops.push(stop);
   });
-
-  const seen = new Map();
-  return stops.map((stop) => {
-    const key = `${stop.location.lat},${stop.location.lng}`;
-    const total = counts.get(key) || 1;
-    const occurrence = seen.get(key) || 0;
-    seen.set(key, occurrence + 1);
-
-    if (total === 1) {
-      return { ...stop, displayLat: stop.location.lat, displayLng: stop.location.lng };
-    }
-
-    const angle = (Math.PI * 2 * occurrence) / total;
-    const radius = 0.003;
-    return {
-      ...stop,
-      displayLat: stop.location.lat + Math.sin(angle) * radius,
-      displayLng: stop.location.lng + Math.cos(angle) * radius
-    };
-  });
+  return [...places.values()];
 }
 
-function buildPopup(stop) {
-  const gameName = escapeHtml(stop.game);
-  const companyName = escapeHtml(stop.company?.name || 'Unknown Company');
-  const locationText = escapeHtml(formatLocation(stop.location));
+function placeLabel(stops) {
+  const numbers = stops.map((stop) => stop.sequence);
+  const consecutive = numbers.every((n, i) => i === 0 || n === numbers[i - 1] + 1);
+  if (numbers.length > 1 && consecutive) return `${numbers[0]}–${numbers[numbers.length - 1]}`;
+  return numbers.join(', ');
+}
+
+function stopHtml(stop) {
   const detailUrl = roomUrl(stop);
-  const metaItems = [
-    stop.date ? `<span><span class="meta-icon">\u{1F4C5}</span> ${escapeHtml(formatDate(stop.date))}</span>` : '',
-    locationText ? `<span><span class="meta-icon">\u{1F4CD}</span> ${locationText}</span>` : '',
-    stop.timeLeft != null ? `<span><span class="meta-icon">\u23F1</span> ${escapeHtml(formatTimeLeft(stop.timeLeft))}</span>` : ''
-  ].filter(Boolean).join('');
+  const meta = [
+    stop.date ? escapeHtml(formatDate(stop.date)) : '',
+    stop.timeLeft != null ? escapeHtml(formatTimeLeft(stop.timeLeft)) : ''
+  ].filter(Boolean).join(' &middot; ');
 
   return `
-    <div class="popup-room popup-room-no-photo">
-      <div class="popup-room-frame">
-        <div class="popup-photo-fallback" aria-hidden="true"></div>
-        <div class="popup-room-top">
-          <span class="room-number">Stop ${stop.sequence}</span>
-          <span class="status-indicator">${statusBadgeHtml(stop.status)}</span>
-        </div>
-        <div class="popup-room-body">
-          <div class="popup-room-title">
-            <h3><a href="${detailUrl}" class="popup-link popup-link-detail">${gameName}</a></h3>
-            <div class="popup-room-company">${companyName}</div>
-          </div>
-          ${metaItems ? `<div class="popup-meta">${metaItems}</div>` : ''}
-        </div>
+    <li class="trip-popup-stop">
+      <div class="trip-popup-stop-top">
+        <span class="trip-popup-stop-number">Stop ${stop.sequence}</span>
+        ${statusBadgeHtml(stop.status)}
       </div>
-      <div class="popup-room-details">
-        <div class="popup-links">
-          <a href="${detailUrl}" class="popup-link popup-link-detail">View details &rarr;</a>
-        </div>
-      </div>
+      <h3><a href="${detailUrl}" class="popup-link popup-link-detail">${escapeHtml(stop.game)}</a></h3>
+      <div class="trip-popup-stop-company">${escapeHtml(stop.company?.name || 'Unknown Company')}</div>
+      ${meta ? `<div class="trip-popup-stop-meta">${meta}</div>` : ''}
+    </li>
+  `;
+}
+
+function buildPopup(place) {
+  const locationText = escapeHtml(formatLocation(place.stops[0].location));
+  return `
+    <div class="trip-popup">
+      ${locationText ? `<div class="trip-popup-place">${locationText}</div>` : ''}
+      <ol class="trip-popup-stops">${place.stops.map(stopHtml).join('')}</ol>
     </div>
   `;
 }
 
-function createStopIcon(stop) {
+function createPlaceIcon(place) {
+  const statuses = new Set(place.stops.map((stop) => stop.status));
+  const statusClass = statuses.size === 1 ? getStatusClass(place.stops[0].status) : 'trip-route-marker-mixed';
+  const label = placeLabel(place.stops);
+  const width = Math.max(34, 16 + label.length * 9);
   return L.divIcon({
-    html: `<div class="trip-route-marker ${getStatusClass(stop.status)}"><span>${stop.sequence}</span></div>`,
+    html: `<div class="trip-route-marker ${statusClass}"><span>${label}</span></div>`,
     className: 'trip-route-marker-wrapper',
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
+    iconSize: [width, 34],
+    iconAnchor: [width / 2, 17],
     popupAnchor: [0, -14]
   });
 }
@@ -86,7 +76,7 @@ function initTripMap() {
   const rawStops = JSON.parse(dataEl.textContent);
   if (!rawStops.length) return;
 
-  const stops = offsetDuplicateStops(rawStops);
+  const places = groupStopsByPlace(rawStops);
   const map = L.map('trip-map', {
     zoomControl: true,
     attributionControl: true
@@ -94,13 +84,13 @@ function initTripMap() {
 
   addBaseMap(map);
 
-  stops.forEach((stop) => {
-    L.marker([stop.displayLat, stop.displayLng], { icon: createStopIcon(stop) })
+  places.forEach((place) => {
+    L.marker([place.lat, place.lng], { icon: createPlaceIcon(place) })
       .addTo(map)
-      .bindPopup(buildPopup(stop), { maxWidth: 320 });
+      .bindPopup(buildPopup(place), { maxWidth: 320 });
   });
 
-  const markerPoints = stops.map((stop) => [stop.displayLat, stop.displayLng]);
+  const markerPoints = places.map((place) => [place.lat, place.lng]);
   if (markerPoints.length === 1) {
     map.setView(markerPoints[0], 12);
   } else {
