@@ -1,7 +1,7 @@
 :root {
   --font-body: 'Inter', system-ui, sans-serif;
   --font-display: 'Bungee', 'Anton', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --color-page: #0E1116;
   --color-page-alt: #171B22;
