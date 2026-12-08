@@ -87,7 +87,7 @@ function initTripMap() {
   places.forEach((place) => {
     L.marker([place.lat, place.lng], { icon: createPlaceIcon(place) })
       .addTo(map)
-      .bindPopup(buildPopup(place), { maxWidth: 320 });
+      .bindPopup(buildPopup(place), { className: 'trip-room-popup', maxWidth: 320, maxHeight: 240 });
   });
 
   const markerPoints = places.map((place) => [place.lat, place.lng]);
