@@ -40,7 +40,7 @@ permalink: /room/{{ room.slug }}/
       {% else %}
         <span class="room-nav-link room-nav-prev disabled" aria-hidden="true"></span>
       {% endif %}
-      <a href="/rooms/" class="room-nav-all" id="room-context-link" data-tinylytics-event="room.back-to-list">All Rooms</a>
+      <a href="/rooms/" class="room-nav-all" id="room-context-link" data-tinylytics-event="room.back-to-list">All rooms</a>
       {% if room.nav.next %}
         <a href="{{ room.nav.next | roomPath }}" class="room-nav-link room-nav-next" data-tinylytics-event="room.nav-next">
           <span class="room-nav-label">
@@ -72,12 +72,12 @@ permalink: /room/{{ room.slug }}/
         {% endif %}
         <div class="room-hero-meta">
           <span class="room-hero-meta-item">
-            <span class="meta-icon" data-pagefind-ignore>📅</span> {% if played %}<time class="dt-published" datetime="{{ room.date | playedAt }}">{{ room.date | formatDate }}<data class="u-url" value="https://escape.thingelstad.com{{ room | roomPath }}"></data><data class="p-summary" value="{{ room | roomSummary }}"></data></time>{% else %}{{ room.date | formatDate }}{% endif %}
+            {% if played %}<time class="dt-published" datetime="{{ room.date | playedAt }}">{{ room.date | formatDate }}<data class="u-url" value="https://escape.thingelstad.com{{ room | roomPath }}"></data><data class="p-summary" value="{{ room | roomSummary }}"></data></time>{% else %}{{ room.date | formatDate }}{% endif %}
           </span>
           {% set roomLocation = room.location | formatLocation %}
           {% if roomLocation %}
           <span class="room-hero-meta-item" data-pagefind-weight="2">
-            <span class="meta-icon" data-pagefind-ignore>📍</span> {{ roomLocation }}
+            {{ roomLocation }}
           </span>
           {% endif %}
         </div>
@@ -86,7 +86,7 @@ permalink: /room/{{ room.slug }}/
           {% if room.status == "Escaped" %}
             <span class="status-badge status-escaped">✓ Escaped</span>
           {% elif room.status == "Try again" %}
-            <span class="status-badge status-try-again">✗ Try Again</span>
+            <span class="status-badge status-try-again">✗ Try again</span>
           {% elif room.status == "Completed" %}
             <span class="status-badge status-completed">✓ Completed</span>
           {% elif room.status == "Scheduled" %}
@@ -94,14 +94,13 @@ permalink: /room/{{ room.slug }}/
           {% endif %}
           {% if room.timeLeft != null %}
             <span class="room-hero-time">
-              <span class="meta-icon" data-pagefind-ignore>⏱</span> {{ room.timeLeft | formatTimeLeft }}
+              {{ room.timeLeft | formatTimeLeft }}
             </span>
           {% endif %}
         </div>
 
         {% if room.players and room.players.length > 0 %}
         <div class="room-hero-players" data-pagefind-ignore>
-          <span class="meta-icon">👥</span>
           {% for player in room.players %}
             <a class="entity-chip entity-chip-player" href="{{ player | entityUrl('player') }}" data-tinylytics-event="room.player" data-tinylytics-event-value="{{ player.name }}">{{ player.name }}</a>
           {% endfor %}
@@ -127,12 +126,12 @@ permalink: /room/{{ room.slug }}/
         <div class="room-hero-links">
           {% if room.officialUrl %}
             <a href="{{ room.officialUrl }}" class="room-link room-link-official" target="_blank" rel="noopener" data-tinylytics-event="room.official-site" data-tinylytics-event-value="{{ room.game }}">
-              Official Site &rarr;
+              Official site &rarr;
             </a>
           {% endif %}
           {% if room.blogUrl %}
             <a href="{{ room.blogUrl }}" class="room-link room-link-blog" target="_blank" rel="noopener" data-tinylytics-event="room.blog-post" data-tinylytics-event-value="{{ room.game }}">
-              Read Blog Post &rarr;
+              Read the blog post &rarr;
             </a>
           {% endif %}
           {% if room.mortyId %}
@@ -160,7 +159,7 @@ permalink: /room/{{ room.slug }}/
               <div class="room-stat-value{% if room.timeLeft >= 0 %} stat-positive{% else %} stat-negative{% endif %}">
                 {{ room.timeLeft | formatTimeLeft }}
               </div>
-              <div class="room-stat-label">Time Result</div>
+              <div class="room-stat-label">Time result</div>
               {% if room.stats.avgTimeLeft != null %}
               <div class="room-stat-compare">
                 Our average: {{ room.stats.avgTimeLeft | formatTimeLeft }}
@@ -197,15 +196,6 @@ permalink: /room/{{ room.slug }}/
             </div>
             {% endif %}
 
-            {% if room.players and room.players.length > 0 %}
-            <div class="room-stat-card" data-pagefind-ignore>
-              <div class="room-stat-value">{{ room.players.length }}</div>
-              <div class="room-stat-label">Players</div>
-              <div class="room-stat-compare">
-                {% for player in room.players %}{{ player.name }}{% if not loop.last %}, {% endif %}{% endfor %}
-              </div>
-            </div>
-            {% endif %}
       </div>
     </section>
     {% endif %}
@@ -219,13 +209,9 @@ permalink: /room/{{ room.slug }}/
         {% if room.ratingSummary.average != null %}
         <div class="room-rating-summary-card">
           <div class="room-rating-summary-value">{{ room.ratingSummary.average | formatRating }}/5</div>
-          <div class="room-rating-summary-label">Average Rating</div>
+          <div class="room-rating-summary-label">Average rating</div>
         </div>
         {% endif %}
-        <div class="room-rating-summary-card">
-          <div class="room-rating-summary-value">{{ room.ratingSummary.count }}</div>
-          <div class="room-rating-summary-label">Team Ratings</div>
-        </div>
         {% if room.ratingSummary.bestThingsCount > 0 %}
         <div class="room-rating-summary-card">
           <div class="room-rating-summary-value">{{ room.ratingSummary.bestThingsCount }}</div>

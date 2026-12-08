@@ -135,13 +135,13 @@ function buildPopup(room, filters) {
               <span class="room-card-badge-label">Room</span>
               <span class="room-card-badge-number">${room.number}</span>
             </div>
-            <span class="room-card-status ${statusClass}">${escapeHtml(statusLabel.replace(/^[✓✗]\s*/, ''))}</span>
+            ${room.status && room.status !== 'Escaped' ? `<span class="room-card-status ${statusClass}">${escapeHtml(statusLabel.replace(/^[✓✗]\s*/, ''))}</span>` : ''}
           </div>
           ${dateStr ? `<div class="room-card-top-right"><div class="room-card-date">${dateStr}</div></div>` : ''}
           <div class="room-card-bottom">
             <h3 class="room-card-room">${gameName}</h3>
             <div class="room-card-company">${companyName}</div>
-            ${room.awards && room.awards.length ? `<div class="room-card-awards">🏆 ${room.awards.length}</div>` : ''}
+            ${room.awards && room.awards.length ? `<div class="room-card-awards-inline">${room.awards.length} award${room.awards.length === 1 ? '' : 's'}</div>` : ''}
             <div class="room-card-bottom-right">
               ${locationPrimary ? `<div class="room-card-location-primary">${escapeHtml(locationPrimary)}</div>` : ''}
               ${locationSecondary ? `<div class="room-card-location-secondary">${escapeHtml(locationSecondary)}</div>` : ''}

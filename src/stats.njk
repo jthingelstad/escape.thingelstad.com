@@ -29,8 +29,8 @@ permalink: /stats/
       </div>
       <div class="stats-row stats-row-compact">
         <div class="stat-item"><span class="stat-number">{{ stats.totalPlayed }}</span><div class="stat-label">Rooms played</div></div>
-        <div class="stat-item"><span class="stat-number">{{ stats.winRate }}%</span><div class="stat-label">Win Rate</div></div>
-        <div class="stat-item"><span class="stat-number">{{ stats.averageRating | formatRating }}</span><div class="stat-label">Average Rating</div></div>
+        <div class="stat-item"><span class="stat-number">{{ stats.winRate }}%</span><div class="stat-label">Win rate</div></div>
+        <div class="stat-item"><span class="stat-number">{{ stats.averageRating | formatRating }}</span><div class="stat-label">Average rating</div></div>
         <div class="stat-item"><span class="stat-number">{{ stats.countryCount }}</span><div class="stat-label">Countries</div></div>
       </div>
     </section>
@@ -48,7 +48,7 @@ permalink: /stats/
       </div>
       <div class="charts-grid">
         <div class="chart-card chart-card-time full-width">
-          <h3>Cumulative Rooms</h3>
+          <h3>Cumulative rooms</h3>
           <p class="chart-subtitle" id="chart-cumulative-description">Green for wins, red for losses. Dots mark every 25th room.</p>
           <div class="chart-canvas-wrap chart-canvas-wrap-time">
             <canvas id="chart-cumulative" role="img" aria-describedby="chart-cumulative-description">Cumulative room total by date and outcome.</canvas>
@@ -56,7 +56,7 @@ permalink: /stats/
         </div>
 
         <div class="chart-card chart-card-time full-width">
-          <h3>Time Left</h3>
+          <h3>Time left</h3>
           <p class="chart-subtitle" id="chart-times-description">Minutes left on the clock. Below zero, we went over; striped bars went further over than the chart shows.</p>
           <div class="chart-canvas-wrap chart-canvas-wrap-time">
             <canvas id="chart-times" role="img" aria-describedby="chart-times-description">Time remaining for every room with a recorded result.</canvas>
@@ -64,7 +64,7 @@ permalink: /stats/
         </div>
 
         <div class="chart-card chart-card-standard">
-          <h3>Rooms Per Year</h3>
+          <h3>Rooms per year</h3>
           <p class="chart-subtitle" id="chart-rooms-year-description">Green for escaped, red for try again, grey for completed.</p>
           <div class="chart-canvas-wrap chart-canvas-wrap-standard">
             <canvas id="chart-rooms-year" role="img" aria-describedby="chart-rooms-year-description">Rooms per year by outcome.</canvas>
@@ -74,7 +74,7 @@ permalink: /stats/
             <div class="table-scroll">
               <table>
                 <caption class="sr-only">Rooms per year by outcome</caption>
-                <thead><tr><th scope="col">Year</th><th scope="col">Escaped</th><th scope="col">Try Again</th><th scope="col">Completed</th></tr></thead>
+                <thead><tr><th scope="col">Year</th><th scope="col">Escaped</th><th scope="col">Try again</th><th scope="col">Completed</th></tr></thead>
                 <tbody>
                   {% for year in stats.charts.roomsPerYear.labels %}
                   {% set i = loop.index0 %}
@@ -106,12 +106,12 @@ permalink: /stats/
       </div>
       <div class="charts-grid">
         <div class="chart-card chart-card-standard">
-          <h3>Most Active Players</h3>
+          <h3>Most active players</h3>
           <div class="chart-canvas-wrap chart-canvas-wrap-standard"><canvas id="chart-players" role="img" aria-label="Most active players by room count.">Most active players by room count.</canvas></div>
           {{ countTable('Most active players by room count', stats.charts.players, 'Player') }}
         </div>
         <div class="chart-card chart-card-standard">
-          <h3>Top Themes</h3>
+          <h3>Top themes</h3>
           <div class="chart-canvas-wrap chart-canvas-wrap-standard"><canvas id="chart-themes" role="img" aria-label="Most common room themes.">Most common room themes.</canvas></div>
           {{ countTable('Most common room themes', stats.charts.themes, 'Theme') }}
         </div>
@@ -145,11 +145,11 @@ permalink: /stats/
           {{ countTable('Countries ranked by room count', stats.charts.countries, 'Country') }}
         </div>
         <div class="chart-card full-width">
-          <h3>United States Map</h3>
+          <h3>United States map</h3>
           <div class="chart-canvas-wrap chart-canvas-wrap-map"><canvas id="chart-state-choropleth" role="img" aria-label="Map of rooms played by U.S. state.">Map of rooms played by U.S. state.</canvas></div>
         </div>
         <div class="chart-card full-width">
-          <h3>World Map</h3>
+          <h3>World map</h3>
           <div class="chart-canvas-wrap chart-canvas-wrap-map"><canvas id="chart-choropleth" role="img" aria-label="World map of rooms played by country.">World map of rooms played by country.</canvas></div>
         </div>
       </div>

@@ -62,7 +62,7 @@ export function entityUrl(type, entity) {
 
 export const STATUS_CONFIG = {
   Escaped: { label: '\u2713 Escaped', cssClass: 'status-escaped', color: '#4CAF50', markerClass: 'trip-route-marker-escaped' },
-  'Try again': { label: '\u2717 Try Again', cssClass: 'status-try-again', color: '#EF4444', markerClass: 'trip-route-marker-try-again' },
+  'Try again': { label: '\u2717 Try again', cssClass: 'status-try-again', color: '#EF4444', markerClass: 'trip-route-marker-try-again' },
   Completed: { label: '\u2713 Completed', cssClass: 'status-completed', color: '#6B7280', markerClass: 'trip-route-marker-completed' },
   Scheduled: { label: 'Scheduled', cssClass: 'status-scheduled', color: '#5AA9FF', markerClass: 'trip-route-marker-scheduled' }
 };
