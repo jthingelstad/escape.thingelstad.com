@@ -271,6 +271,7 @@ All single-key and `g`-prefix shortcuts are suppressed when an input/textarea/se
 
 ## Notes
 
+- The data is moving from Airtable to Grist (`docs/GRIST-MIGRATION.md`). Until Jamie approves the cutover, Airtable is the source: never commit snapshots written by `npm run sync:grist`.
 - `npm run sync` is the source-data refresh step; there is no separate export pipeline to regenerate a flat room file.
 - Prefer working from the normalized catalog rather than rebuilding ad hoc Airtable link resolution in page-specific files.
 - Keep the typed entity model intact: do not reintroduce generic tag plumbing.

@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
-"""Scrape award data from Morty attraction pages and link to Airtable awards.
+"""Scrape award data from Morty attraction pages and link rooms to their awards.
 
 Fetches each room's Morty page, extracts the awards from the embedded Next.js
-JSON payload, and matches them against existing Airtable award records.
+JSON payload, and matches them against the award records in the local snapshots.
 
 Scraping is slow (~5 min), so results are cached locally. Use --scrape to
 refresh the cache from Morty. Subsequent runs reuse the cache automatically.
 
-By default runs in dry-run mode. Pass --apply to update Airtable.
+By default runs in dry-run mode. Pass --apply to update Airtable, or --apply --to grist
+to update the Grist document (docs/GRIST-MIGRATION.md).
 
 Requires env vars (for --apply only):
   AIRTABLE_PAT       - Airtable Personal Access Token
   AIRTABLE_BASE_ID   - Airtable Base ID (starts with "app")
+  or, with --to grist, GRIST_API_KEY and GRIST_DOC_ID (scripts/grist.py)
 
 Usage:
   python3 scripts/scrape_morty_awards.py --scrape    # fetch fresh data from Morty
   python3 scripts/scrape_morty_awards.py             # dry-run using cached data
   python3 scripts/scrape_morty_awards.py --apply     # write to Airtable using cached data
   python3 scripts/scrape_morty_awards.py --scrape --apply  # scrape + apply in one step
+  python3 scripts/scrape_morty_awards.py --apply --to grist  # write to Grist instead
 """
 
 from __future__ import annotations
@@ -35,6 +38,11 @@ import urllib.request
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+# Run as a script, Python looks for modules beside this file, not in the repo.
+sys.path.insert(0, str(ROOT_DIR))
+
+from scripts.grist import from_env, record_id  # noqa: E402
+
 DATA_DIR = ROOT_DIR / "src" / "_data" / "airtable"
 CACHE_FILE = ROOT_DIR / "morty_awards_cache.json"
 API_BASE = "https://api.airtable.com/v0"
@@ -284,6 +292,36 @@ def update_award_rooms(base_id, token, award_record_id, new_room_ids):
     return room_ids
 
 
+def link_awards_in_grist(grist, links_to_add):
+    """Merge award links into the rooms as they are now, in one all-or-nothing update.
+
+    Airtable keeps the link on both records and this script adds rooms to the
+    award; Grist keeps it on the room alone. Returns how many rooms changed.
+    """
+    award_rows = {record_id("Awards", row): row["id"] for row in grist.records("Awards")}
+    rooms = {record_id("Rooms", row): row for row in grist.records("Rooms")}
+
+    awards_by_room = {}
+    for award_id, info in links_to_add.items():
+        for room_id in info["new_room_ids"]:
+            if award_id not in award_rows or room_id not in rooms:
+                raise RuntimeError(
+                    f"{info['award_name']} or its room is not in Grist. Sync first, then rerun."
+                )
+            awards_by_room.setdefault(room_id, []).append(award_rows[award_id])
+
+    updates = []
+    for room_id, new_awards in awards_by_room.items():
+        current = (rooms[room_id]["fields"]["Awards"] or ["L"])[1:]
+        added = [award for award in sorted(new_awards) if award not in current]
+        if added:
+            fields = {"Awards": ["L", *current, *added]}
+            updates.append({"id": rooms[room_id]["id"], "fields": fields})
+    if updates:
+        grist.request("PATCH", "/tables/Rooms/records", {"records": updates})
+    return len(updates)
+
+
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Scrape Morty award data and link to Airtable awards."
@@ -296,7 +334,13 @@ def parse_args():
     parser.add_argument(
         "--apply",
         action="store_true",
-        help="Write changes to Airtable. Default is dry-run.",
+        help="Write changes. Default is dry-run.",
+    )
+    parser.add_argument(
+        "--to",
+        choices=["airtable", "grist"],
+        default="airtable",
+        help="Where --apply writes. Airtable until the move to Grist is done.",
     )
     parser.add_argument(
         "--room",
@@ -450,10 +494,14 @@ def main():
 
             # Queue this link
             if award_airtable_id not in links_to_add:
-                existing_rooms = matched_record["fields"].get("Rooms", [])
+                existing_rooms = [
+                    record["id"]
+                    for record in room_records
+                    if award_airtable_id in record["fields"].get("Awards", [])
+                ]
                 links_to_add[award_airtable_id] = {
                     "award_name": award_display,
-                    "existing_room_ids": list(existing_rooms),
+                    "existing_room_ids": existing_rooms,
                     "new_room_ids": set(),
                 }
             links_to_add[award_airtable_id]["new_room_ids"].add(room_airtable_id)
@@ -517,7 +565,17 @@ def main():
     # Phase 4: Apply
     if not args.apply:
         if links_to_add:
-            print(f"\nRun with --apply to write {newly_linked} links to Airtable.")
+            print(f"\nRun with --apply to write {newly_linked} links to {args.to.title()}.")
+        return
+
+    if args.to == "grist":
+        grist = from_env()
+        try:
+            changed = link_awards_in_grist(grist, links_to_add)
+        except RuntimeError as e:
+            print(f"Error: {e}", file=sys.stderr)
+            sys.exit(1)
+        print(f"\nDone: {changed} rooms updated in Grist")
         return
 
     token = os.environ.get("AIRTABLE_PAT")

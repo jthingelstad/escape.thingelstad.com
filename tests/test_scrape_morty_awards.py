@@ -1,7 +1,11 @@
 import unittest
-from unittest.mock import call, patch
+from unittest.mock import Mock, call, patch
 
-from scripts.scrape_morty_awards import normalize_award_identity, update_award_rooms
+from scripts.scrape_morty_awards import (
+    link_awards_in_grist,
+    normalize_award_identity,
+    update_award_rooms,
+)
 
 
 class NormalizeAwardIdentityTests(unittest.TestCase):
@@ -88,6 +92,48 @@ class UpdateAwardRoomsTests(unittest.TestCase):
                 ),
             ],
         )
+
+
+class LinkAwardsInGristTests(unittest.TestCase):
+    def grist(self):
+        tables = {
+            "Awards": [
+                {"id": 1, "fields": {"Airtable_Id": "recOld"}},
+                {"id": 2, "fields": {"Airtable_Id": "recNew"}},
+            ],
+            "Rooms": [
+                {"id": 5, "fields": {"Airtable_Id": "recRoom", "Awards": ["L", 1]}},
+                {"id": 6, "fields": {"Airtable_Id": "", "Awards": None}},
+            ],
+        }
+        return Mock(records=tables.get)
+
+    def test_merges_against_the_live_rooms_in_one_update(self):
+        grist = self.grist()
+        links = {
+            "recOld": {"award_name": "Old", "new_room_ids": {"recRoom"}},
+            "recNew": {"award_name": "New", "new_room_ids": {"recRoom", "gristRooms6"}},
+        }
+
+        self.assertEqual(link_awards_in_grist(grist, links), 2)
+
+        method, path, payload = grist.request.call_args.args
+        self.assertEqual((method, path), ("PATCH", "/tables/Rooms/records"))
+        self.assertCountEqual(
+            payload["records"],
+            [
+                {"id": 5, "fields": {"Awards": ["L", 1, 2]}},
+                {"id": 6, "fields": {"Awards": ["L", 2]}},
+            ],
+        )
+
+    def test_writes_nothing_when_a_room_is_not_in_grist(self):
+        grist = self.grist()
+        links = {"recNew": {"award_name": "New", "new_room_ids": {"recRoom", "recGone"}}}
+
+        with self.assertRaisesRegex(RuntimeError, "New or its room is not in Grist"):
+            link_awards_in_grist(grist, links)
+        grist.request.assert_not_called()
 
 
 if __name__ == "__main__":

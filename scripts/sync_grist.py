@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""Sync the Grist document into the snapshots under src/_data/airtable/.
+
+Writes the same files, in the same shape, as sync_airtable.py, so everything
+downstream of the snapshots is unchanged. Only the fields the site reads are
+written. docs/GRIST-MIGRATION.md says where the move stands.
+
+Requires GRIST_API_KEY and GRIST_DOC_ID (scripts/grist.py), from the
+environment or .env.
+
+Usage:
+  npm run sync:grist
+"""
+
+import json
+import os
+import sys
+from datetime import datetime, timezone
+
+from scripts import sync_airtable
+from scripts.grist import from_env, record_id
+from scripts.sync_airtable import (
+    TABLES,
+    download_team_photo,
+    load_dotenv,
+    validate_room_records,
+    write_snapshot,
+)
+
+GRIST_TABLES = {
+    "companies": "Companies",
+    "locations": "Locations",
+    "themes": "Themes",
+    "players": "Players",
+    "awards": "Awards",
+    "trips": "Trips",
+    "lists": "Lists",
+    "listItems": "List_Items",
+    "rooms": "Rooms",
+    "experiences": "Experiences",
+}
+
+# What a row needs before the site can show it. Rooms have their own checks
+# (validate_room_records). An empty row is one stray click in Grist, and would
+# otherwise reach the site as "Unknown Player".
+REQUIRED = {
+    "companies": ["Company"],
+    "locations": ["Company", "City"],
+    "themes": ["Name"],
+    "players": ["Name"],
+    "awards": ["Organization", "Year"],
+    "trips": ["Name"],
+    "lists": ["Name"],
+    "listItems": ["List", "Room"],
+    "experiences": ["Room", "Player"],
+}
+
+
+def timestamp(seconds):
+    return datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def date(seconds):
+    return datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m-%d")
+
+
+def plain(*columns):
+    """Fields whose Grist column is the Airtable field name with underscores."""
+    return {column.replace("_", " "): (column, None) for column in columns}
+
+
+def ref(column, target):
+    return (column, ("ref", target))
+
+
+CREATED = {"Created at": ("Created_At", timestamp)}
+MODIFIED = {"Modified at": ("Modified_At", timestamp)}
+
+# Airtable field name -> (Grist column, how to convert its value).
+FIELDS = {
+    "companies": {**plain("Company", "Company_URL"), **CREATED, **MODIFIED},
+    "locations": {
+        **plain("Location", "City", "Region", "Country", "Location_URL"),
+        "Company": ref("Company", "companies"),
+        "Coordinates": ("Latitude", "coordinates"),
+        **CREATED,
+        **MODIFIED,
+    },
+    "themes": plain("Name"),
+    "players": plain("Name", "Featured", "Bio"),
+    "awards": plain("Name", "Organization", "Award_Name", "Year", "Award_Link"),
+    "trips": plain("Name", "Featured", "Notes"),
+    "lists": {
+        **plain("Name", "Notes"),
+        "List ID": ("List_ID", None),
+        "Player": ref("Player", "players"),
+        "Trip": ref("Trip", "trips"),
+    },
+    "listItems": {
+        **plain("Order", "Notes", "List_Item_ID"),
+        "List": ref("List", "lists"),
+        "Room": ref("Room", "rooms"),
+        **CREATED,
+    },
+    "rooms": {
+        **plain("Game", "Order", "Status", "Commentary", "Notes", "Room_URL", "Morty_ID"),
+        **plain("Hide", "Room_ID", "Time_Left", "Emojify"),
+        "When": ("When", date),
+        "thingelstad.com URL": ("Blog_URL", None),
+        "Location": ref("Location", "locations"),
+        "Players": ref("Players", "players"),
+        "Themes": ref("Themes", "themes"),
+        "Awards": ref("Awards", "awards"),
+        "Trips": ref("Trips", "trips"),
+        "Team Photo": ("Team_Photo", "photo"),
+        **CREATED,
+        **MODIFIED,
+    },
+    "experiences": {
+        **plain("Rating", "Gameplay", "Atmosphere", "Experience", "Best_Things"),
+        **plain("Comments", "Emojify", "Reviewed"),
+        "Room": ref("Room", "rooms"),
+        "Player": ref("Player", "players"),
+        **CREATED,
+        **MODIFIED,
+    },
+}
+
+
+def row_ids(value):
+    """A Ref's or RefList's row ids. Grist gives a list as ["L", 1, 2] and no reference as 0."""
+    if isinstance(value, list):
+        return value[1:]
+    return [value] if value else []
+
+
+def photo_filename(site_id, filename, existing):
+    """The photo's name with the extension of the file already in the repo.
+
+    The two may differ in case only (.JPG and .jpg), which a Mac's disk hides
+    and the build on Linux does not.
+    """
+    stem, ext = os.path.splitext(filename)
+    wanted = f"team_{site_id}{ext}".lower()
+    match = next((name for name in existing if name.lower() == wanted), None)
+    return stem + os.path.splitext(match)[1] if match else filename
+
+
+def build_snapshots(tables, attachments, existing_photos=()):
+    """Turn Grist rows into Airtable-shaped records. Raises ValueError naming every bad row."""
+    ids = {
+        name: {row["id"]: record_id(GRIST_TABLES[name], row) for row in rows}
+        for name, rows in tables.items()
+    }
+    errors = []
+    snapshots = {}
+    for name, rows in tables.items():
+        table = GRIST_TABLES[name]
+        seen = {}
+        records = []
+        for row in rows:
+            site_id = ids[name][row["id"]]
+            where = f"{table} row {row['id']}"
+            if site_id in seen:
+                errors.append(
+                    f"{where} has the same Airtable id as row {seen[site_id]}. "
+                    "A duplicated row copies it: clear the id on the new one."
+                )
+            seen.setdefault(site_id, row["id"])
+            missing = [column for column in REQUIRED.get(name, []) if not row["fields"][column]]
+            if missing:
+                errors.append(f"{where} has no {' or '.join(missing)}. Fill it in or delete it.")
+
+            fields = {}
+            for field, (column, convert) in FIELDS[name].items():
+                if column in row.get("errors", {}):
+                    errors.append(f"{where} has an error in {column}: {row['errors'][column]}")
+                    continue
+                value = row["fields"][column]
+                if isinstance(convert, tuple):
+                    value = [ids[convert[1]][ref_id] for ref_id in row_ids(value)]
+                elif convert == "coordinates":
+                    pair = (value, row["fields"]["Longitude"])
+                    value = None if None in pair else f"{pair[0]}, {pair[1]}"
+                elif convert == "photo":
+                    value = [
+                        {
+                            "id": photo_id,
+                            "filename": photo_filename(
+                                site_id, attachments[photo_id]["fileName"], existing_photos
+                            ),
+                        }
+                        for photo_id in row_ids(value)
+                    ]
+                elif convert and value is not None:
+                    value = convert(value)
+                # Airtable leaves an empty field out of a record.
+                if value is None or value is False or value == "" or value == []:
+                    continue
+                fields[field] = value
+            records.append(
+                {
+                    "id": site_id,
+                    "createdTime": timestamp(row["fields"]["Created_At"]),
+                    "fields": fields,
+                }
+            )
+        snapshots[name] = records
+
+    if errors:
+        raise ValueError("Grist validation failed:\n" + "\n".join(f"  - {e}" for e in errors))
+    return snapshots
+
+
+def previous_photo_ids():
+    """The Grist photo each room had at the last sync, from the committed snapshot."""
+    path = os.path.join(sync_airtable.DATA_DIR, "rooms.json")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        records = json.load(handle)["records"]
+    photos = {}
+    for record in records:
+        attachments = record.get("fields", {}).get("Team Photo")
+        # Airtable's own attachment ids are strings ("att..."), Grist's are numbers.
+        if attachments and isinstance(attachments[0].get("id"), int):
+            photos[record["id"]] = attachments[0]["id"]
+    return photos
+
+
+def sync_photos(grist, rooms, previous):
+    """Download the photos the repo does not have, and the ones replaced since the last sync."""
+    failed = []
+    for room in rooms:
+        for photo in room["fields"].get("Team Photo", [])[:1]:
+            attachment = {
+                "filename": photo["filename"],
+                "url": grist.attachment_url(photo["id"]),
+                "headers": grist.headers,
+            }
+            replaced = previous.get(room["id"], photo["id"]) != photo["id"]
+            if not download_team_photo(attachment, room["id"], refresh=replaced):
+                failed.append(room["fields"]["Game"])
+    if failed:
+        raise RuntimeError(f"Could not download the photo for: {', '.join(failed)}")
+
+
+def main():
+    load_dotenv()
+    grist = from_env()
+
+    try:
+        tables = {}
+        for name, table in GRIST_TABLES.items():
+            tables[name] = grist.records(table)
+            print(f"Fetched {table}: {len(tables[name])} records")
+        existing = os.listdir(sync_airtable.IMAGES_DIR)
+        snapshots = build_snapshots(tables, grist.attachments(), existing)
+        validate_room_records(snapshots["rooms"], snapshots["locations"])
+
+        print("Syncing local team photos...")
+        sync_photos(grist, snapshots["rooms"], previous_photo_ids())
+    except (RuntimeError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    print("Writing snapshots...")
+    for name, table_name in TABLES.items():
+        write_snapshot(name, table_name, snapshots[name])
+
+
+if __name__ == "__main__":
+    main()

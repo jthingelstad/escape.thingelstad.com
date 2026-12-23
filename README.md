@@ -132,6 +132,9 @@ The test suite covers:
 
 ## Airtable Sync
 
+The data is moving to Grist. Until the cutover, Airtable is the source and `npm run sync:grist` is
+there to compare against it: see [docs/GRIST-MIGRATION.md](docs/GRIST-MIGRATION.md).
+
 The sync script reads these environment variables:
 
 - `AIRTABLE_PAT`
