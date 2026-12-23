@@ -1,61 +1,20 @@
 {
   "table": "Lists",
-  "syncedAt": "2026-11-30T22:00:16.367361+00:00",
+  "syncedAt": "2026-12-23T19:01:54.808049+00:00",
   "count": 4,
   "records": [
-    {
-      "id": "rec2AT81hVAdrhy9f",
-      "createdTime": "2026-03-24T19:29:27.000Z",
-      "fields": {
-        "Room Count": 4,
-        "Notes": "The best rooms that we've ever done.\n",
-        "Name": "Best of the Best",
-        "List ID": 4,
-        "List Items": [
-          "recPvhFk8eUfbyp9H",
-          "rec8jNV2ARqYCHmlA",
-          "rec1lvVshJfhwqOma",
-          "recU8ZvM5VXxaVCHs"
-        ]
-      }
-    },
     {
       "id": "recfSbUCFg9HAUgV3",
       "createdTime": "2026-03-19T11:08:47.000Z",
       "fields": {
-        "Room Count": 5,
+        "Name": "Jamie's Escape in Europe Favorites",
+        "Notes": "In 2026 we travelled around Europe and did a number of rooms. My favorites in order!\n",
+        "List ID": 1,
         "Player": [
           "recfd6DZt87SxQurn"
         ],
-        "Notes": "In 2026 we travelled around Europe and did a number of rooms. My favorites in order!\n",
-        "Name": "Jamie's Escape in Europe Favorites",
         "Trip": [
           "recJqpVCHFrsjb8iR"
-        ],
-        "List ID": 1,
-        "List Items": [
-          "recKRQ1P4SKVDhm8S",
-          "recih0hukezoGiwVw",
-          "recLwjeGy2O1jYQX0",
-          "rec1kuYcssxMnegcp",
-          "rec6NcYS58yKbhdsH"
-        ]
-      }
-    },
-    {
-      "id": "recjRI5haNXU9ciSX",
-      "createdTime": "2026-03-23T19:51:16.000Z",
-      "fields": {
-        "Room Count": 5,
-        "Notes": "Our favorite rooms in the Twin Cities.\n",
-        "Name": "Top Twin Cities Rooms",
-        "List ID": 3,
-        "List Items": [
-          "recbnQfpwRhqXfMlD",
-          "recqLFh1mtkRAs464",
-          "recHGbGsFthLILMSr",
-          "rec00GvBhgWw7JCL1",
-          "reciai3XOCkcqn7vs"
         ]
       }
     },
@@ -63,20 +22,30 @@
       "id": "reckIazUkZ38buhZa",
       "createdTime": "2026-03-23T19:51:04.000Z",
       "fields": {
-        "Room Count": 5,
+        "Name": "Jamie's All-Time Favorites",
+        "Notes": "These are the rooms that have really stuck with me. They are the ones that I recount when I think of my all-time favorites.\n",
+        "List ID": 2,
         "Player": [
           "recfd6DZt87SxQurn"
-        ],
-        "Notes": "These are the rooms that have really stuck with me. They are the ones that I recount when I think of my all-time favorites.\n",
-        "Name": "Jamie's All-Time Favorites",
-        "List ID": 2,
-        "List Items": [
-          "recReSkgw2rEbWVzM",
-          "recWmBh3DlsoIgLxr",
-          "recpYhUjTAarjlEwV",
-          "recyV6VxTFepKAkhD",
-          "recu8RKuyvJaDucSI"
         ]
+      }
+    },
+    {
+      "id": "recjRI5haNXU9ciSX",
+      "createdTime": "2026-03-23T19:51:16.000Z",
+      "fields": {
+        "Name": "Top Twin Cities Rooms",
+        "Notes": "Our favorite rooms in the Twin Cities.\n",
+        "List ID": 3
+      }
+    },
+    {
+      "id": "rec2AT81hVAdrhy9f",
+      "createdTime": "2026-03-24T19:29:27.000Z",
+      "fields": {
+        "Name": "Best of the Best",
+        "Notes": "The best rooms that we've ever done.\n",
+        "List ID": 4
       }
     }
   ]
