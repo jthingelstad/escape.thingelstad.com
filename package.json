@@ -37,7 +37,9 @@
     "pagefind": "^1.5.2"
   },
   "overrides": {
-    "@11ty/recursive-copy": "5.0.2",
-    "brace-expansion": "5.0.12"
+    "@11ty/recursive-copy": "5.2.0",
+    "brace-expansion": "5.0.12",
+    "domutils": "4.1.2",
+    "parse5": "8.1.1"
   }
 }
