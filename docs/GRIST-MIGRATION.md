@@ -1,7 +1,7 @@
 # Moving from Airtable to Grist
 
-Started 2026-12-23. **The live site still builds from Airtable**, and Airtable is where records are
-edited until the cutover below.
+Started 2026-12-23. **Grist is the source**: edit records there, never in Airtable. Airtable stays as
+it was, untouched, until it is retired.
 
 ## Why
 
@@ -16,9 +16,9 @@ members to submit reviews is a separate project, to be built later.
 | 1. Archive the Airtable base and its original photos | Done 2026-12-23 |
 | 2. Build the Grist document and load it | Done: 435 records and 106 photos, compared with Airtable value by value and byte by byte |
 | 3. Pages for editing (rooms, reviews, lists, places, missing details) | Done |
-| 4. A sync from Grist, and the Morty lookup able to write there | Done: `npm run sync:grist`, `scrape_morty_awards.py --apply --to grist` |
+| 4. A sync from Grist, and the Morty lookup able to write there | Done: `npm run sync`, `scrape_morty_awards.py --apply` |
 | 5. Build the site from both and compare | Done: all 1,499 files identical |
-| 6. Cut over | Waiting for Jamie |
+| 6. Cut over | Done 2026-12-23 |
 | 7. Retire Airtable | A month after the cutover |
 
 ## How the sync works
@@ -37,25 +37,23 @@ It needs `GRIST_API_KEY` and `GRIST_DOC_ID`, which `.env.tpl` fills in on Otto. 
 own (Jamie, 2026-12-23: "I would like to just use the existing key"). It opens other Grist documents
 too, so it stays on Otto: never add it to this repository's Actions secrets.
 
-## Cutover
+## The cutover
 
-1. Replace the Sync Airtable & Deploy workflow, which runs on GitHub, with a job on Otto that Jamie
-   can start from Dagu. It does what `scripts/update.sh` does: sync, test, build, commit and push.
-2. Have a regular backup of the document in place. A document download leaves the photos out, so the
-   backup needs the attachments archive too.
-3. Stop editing Airtable.
-4. Load what changed in Airtable since 2026-12-23. Compare first: a record edited in both places is
-   settled by hand, never overwritten.
-5. Run both syncs, build from each, and compare again.
-6. Point `npm run sync`, `scripts/update.sh` and the Morty script's default at Grist, and delete the
-   Sync Airtable & Deploy workflow. Update `README.md`, `AGENTS.md` and the cross-site flow map.
-7. Publish, and check the live site.
+- `scripts/publish.sh` replaced the Sync Airtable & Deploy workflow and `scripts/update.sh`. The Dagu
+  job `publish-escaping-things` runs it on Otto, because the key may not go to GitHub.
+- The Dagu job `back-up-escaping-things` saves the document and its new photos every night, and the
+  critical-state backup copies them to S3. The first 106 photos are in the Airtable archive.
+- `npm run sync` and the Morty lookup use Grist.
+- Nothing had to be carried over: on 2026-12-23 no record differed between the two.
 
-To go back, revert that change and run the Airtable sync. Records edited in Grist since would have
-to be copied over by hand.
+To go back, revert that change and run `npm run sync:airtable`. Records edited in Grist since would
+have to be copied over by hand.
 
-A month later, remove the Airtable token from the repository's secrets and from `.env.tpl`, and delete
-the Airtable scripts. The archive stays.
+## Retiring Airtable
+
+A month after the cutover, remove the Airtable token from the repository's secrets and from
+`.env.tpl`, and delete the Airtable scripts. `sync_grist.py` uses the validation, photo and snapshot
+code in `sync_airtable.py`, so that code moves first. The archive stays.
 
 ## After that: slugs instead of Airtable ids
 

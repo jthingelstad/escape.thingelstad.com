@@ -4,7 +4,7 @@
 
 Escaping Things is a static Eleventy site for the Escaping Things escape room team at `escape.thingelstad.com`.
 
-The project now builds from a normalized Airtable-backed catalog, not from a single committed `rooms.json` export.
+The project now builds from a normalized catalog kept in Grist (Airtable until December 2026), not from a single committed `rooms.json` export.
 
 ## Stack
 
@@ -30,7 +30,7 @@ npm run test:e2e   # after a build: checks _site against the S3 deploy's rules
 
 ## Data Model
 
-Raw Airtable snapshots are committed under `src/_data/airtable/`:
+Raw snapshots of the Grist tables, in Airtable's record shape, are committed under `src/_data/airtable/`:
 
 - `companies.json`
 - `locations.json`
@@ -226,9 +226,8 @@ identity** with `npm run infra -- certificate|site|delivery` (`--plan` prints th
 - `escape-delivery`: the role GitHub Actions assumes (`vars.AWS_DEPLOY_ROLE_ARN`), `main` only. It can
   publish into the bucket, update the redirect store and clear the cache; it cannot change the stacks.
 
-Both workflows publish the tested build in their `deploy` job: `deploy.yml` on a push to `main`, and
-`sync-and-deploy.yml` (the Airtable sync, run by hand), whose job checks out the commit its build was
-made from (main after the sync's commit). `scripts/update.sh` pushes, so `deploy.yml` covers it.
+`deploy.yml` publishes the tested build on a push to `main`. Data changes arrive that way too:
+`scripts/publish.sh` (the Dagu job `publish-escaping-things`, started by hand) syncs from Grist and pushes.
 
 **Legacy room routes are real 301s.** The build writes `_redirects.json` (`src/redirects-map.njk`, from
 the same `legacyRooms` data as `room-legacy.njk`): every `/room/<Room-ID>-<name>/` route and room route
@@ -271,7 +270,8 @@ All single-key and `g`-prefix shortcuts are suppressed when an input/textarea/se
 
 ## Notes
 
-- The data is moving from Airtable to Grist (`docs/GRIST-MIGRATION.md`). Until Jamie approves the cutover, Airtable is the source: never commit snapshots written by `npm run sync:grist`.
+- Grist is the source of the data (`docs/GRIST-MIGRATION.md`). Never commit snapshots written by `npm run sync:airtable`: that would undo every edit made in Grist. It is kept until Airtable is retired, only for going back.
+- The Grist key opens more than this document. It stays in `.env` on Otto: never print it or add it to this repository's Actions secrets.
 - `npm run sync` is the source-data refresh step; there is no separate export pipeline to regenerate a flat room file.
 - Prefer working from the normalized catalog rather than rebuilding ad hoc Airtable link resolution in page-specific files.
 - Keep the typed entity model intact: do not reintroduce generic tag plumbing.

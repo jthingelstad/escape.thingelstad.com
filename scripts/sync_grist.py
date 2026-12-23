@@ -3,13 +3,13 @@
 
 Writes the same files, in the same shape, as sync_airtable.py, so everything
 downstream of the snapshots is unchanged. Only the fields the site reads are
-written. docs/GRIST-MIGRATION.md says where the move stands.
+written. docs/GRIST-MIGRATION.md has the move from Airtable.
 
 Requires GRIST_API_KEY and GRIST_DOC_ID (scripts/grist.py), from the
 environment or .env.
 
 Usage:
-  npm run sync:grist
+  npm run sync
 """
 
 import json
