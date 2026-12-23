@@ -32,10 +32,12 @@ jobs:
       - run: uv run --locked ruff check scripts tests
       - run: uv run --locked ruff format --check scripts tests
       - run: uv run --locked python -m unittest discover -s tests -p 'test_*.py'
+      # CVE-2026-137940 is in Pillow's ImageMath, which nothing here calls, and no release
+      # fixes it yet (2026-12-23, Pillow 13.0.0). Drop the exception when one does.
       - name: Audit locked dependencies
         run: |
           uv export --locked --no-dev --no-emit-project --format requirements-txt > /tmp/requirements.txt
-          uvx --from pip-audit==2.10.1 pip-audit --requirement /tmp/requirements.txt --disable-pip
+          uvx --from pip-audit==2.10.1 pip-audit --requirement /tmp/requirements.txt --disable-pip --ignore-vuln CVE-2026-137940
 
   build:
     needs: python-quality
