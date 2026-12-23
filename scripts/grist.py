@@ -30,6 +30,11 @@ class Grist:
         self.headers = {"Authorization": f"Bearer {api_key}"}
 
     def request(self, method, path, payload=None):
+        raw = self.read(path, method, payload)
+        return json.loads(raw.decode("utf-8")) if raw else {}
+
+    def read(self, path, method="GET", payload=None):
+        """The response's bytes: JSON for most calls, a file for a download."""
         headers = dict(self.headers)
         body = None
         if payload is not None:
@@ -38,13 +43,12 @@ class Grist:
         req = urllib.request.Request(self.base + path, data=body, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
-                raw = resp.read().decode("utf-8")
+                return resp.read()
         except urllib.error.HTTPError as exc:
             message = exc.read().decode("utf-8", errors="replace")
             raise GristRequestError(exc.code, message) from exc
         except urllib.error.URLError as exc:
             raise RuntimeError(str(exc)) from exc
-        return json.loads(raw) if raw else {}
 
     def records(self, table):
         return self.request("GET", f"/tables/{table}/records")["records"]
