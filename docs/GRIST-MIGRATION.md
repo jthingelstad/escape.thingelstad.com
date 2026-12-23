@@ -33,27 +33,28 @@ field the catalog starts reading fails the tests until the sync supplies it. It 
 row, on an empty row, a duplicated row that kept its Airtable id, a formula error, or a photo that
 will not download.
 
-It needs `GRIST_API_KEY` and `GRIST_DOC_ID`. The key must be able to read this document only: this
-repository is public and its workflows must not hold a key that opens anything else.
+It needs `GRIST_API_KEY` and `GRIST_DOC_ID`, which `.env.tpl` fills in on Otto. The key is Jamie's
+own (Jamie, 2026-12-23: "I would like to just use the existing key"). It opens other Grist documents
+too, so it stays on Otto: never add it to this repository's Actions secrets.
 
 ## Cutover
 
-1. Set up a key limited to this document, for Otto and for the workflow. A Grist service account is
-   the likely way; it has not been tried yet.
+1. Replace the Sync Airtable & Deploy workflow, which runs on GitHub, with a job on Otto that Jamie
+   can start from Dagu. It does what `scripts/update.sh` does: sync, test, build, commit and push.
 2. Have a regular backup of the document in place. A document download leaves the photos out, so the
    backup needs the attachments archive too.
 3. Stop editing Airtable.
 4. Load what changed in Airtable since 2026-12-23. Compare first: a record edited in both places is
    settled by hand, never overwritten.
 5. Run both syncs, build from each, and compare again.
-6. Point `npm run sync`, `scripts/update.sh`, the Sync & Deploy workflow and the Morty script's
-   default at Grist. Update `README.md`, `AGENTS.md` and the cross-site flow map.
+6. Point `npm run sync`, `scripts/update.sh` and the Morty script's default at Grist, and delete the
+   Sync Airtable & Deploy workflow. Update `README.md`, `AGENTS.md` and the cross-site flow map.
 7. Publish, and check the live site.
 
 To go back, revert that change and run the Airtable sync. Records edited in Grist since would have
 to be copied over by hand.
 
-A month later, remove the Airtable token from the workflow's secrets and from `.env.tpl`, and delete
+A month later, remove the Airtable token from the repository's secrets and from `.env.tpl`, and delete
 the Airtable scripts. The archive stays.
 
 ## After that: slugs instead of Airtable ids
