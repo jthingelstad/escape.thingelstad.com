@@ -140,11 +140,17 @@ class PhotoTests(unittest.TestCase):
         self.assertEqual(photo_filename("recOther", "vault.jpg", existing), "vault.jpg")
 
     @patch("scripts.sync_grist.download_team_photo", return_value="team.jpg")
-    def test_refreshes_only_a_photo_replaced_since_the_last_sync(self, download):
+    def test_refreshes_a_photo_unless_the_file_is_known_to_be_the_same(self, download):
         grist = unittest.mock.Mock(headers={"Authorization": "Bearer x"})
         rooms = build_snapshots(document(), ATTACHMENTS)["rooms"]
 
-        for previous, refresh in (({}, False), ({"recRoom": 7}, False), ({"recRoom": 6}, True)):
+        cases = (
+            ({}, True),
+            ({"recRoom": 6}, True),
+            ({"recRoom": 7}, False),
+            ({"recRoom": "att1"}, False),
+        )
+        for previous, refresh in cases:
             download.reset_mock()
             sync_photos(grist, rooms, previous)
             self.assertEqual(download.call_count, 1)
