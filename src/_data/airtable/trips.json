@@ -1,7 +1,7 @@
 {
   "table": "Trips",
-  "syncedAt": "2026-12-23T19:01:54.807933+00:00",
-  "count": 9,
+  "syncedAt": "2026-12-23T19:11:07.780926+00:00",
+  "count": 10,
   "records": [
     {
       "id": "recJqpVCHFrsjb8iR",
@@ -74,6 +74,14 @@
       "createdTime": "2026-08-10T21:16:24.000Z",
       "fields": {
         "Name": "Porto and Paris",
+        "Featured": true
+      }
+    },
+    {
+      "id": "gristTrips10",
+      "createdTime": "2026-12-23T19:08:25.000Z",
+      "fields": {
+        "Name": "Phoenix 2027",
         "Featured": true
       }
     }

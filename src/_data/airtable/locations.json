@@ -1,7 +1,7 @@
 {
   "table": "Locations",
-  "syncedAt": "2026-12-23T19:01:54.806780+00:00",
-  "count": 77,
+  "syncedAt": "2026-12-23T19:11:07.777148+00:00",
+  "count": 80,
   "records": [
     {
       "id": "rec1dCg9ctL0yaIm3",
@@ -1271,6 +1271,57 @@
         "Coordinates": "48.8683282, 2.352271",
         "Created at": "2026-08-19T19:12:00.000Z",
         "Modified at": "2026-08-19T19:21:43.000Z"
+      }
+    },
+    {
+      "id": "gristLocations78",
+      "createdTime": "2026-12-23T19:05:01.000Z",
+      "fields": {
+        "Location": "The Immersive Machine (Phoenix)",
+        "City": "Phoenix",
+        "Region": "Arizona",
+        "Country": "United States",
+        "Location URL": "https://theimmersivemachine.com/",
+        "Company": [
+          "gristCompanies65"
+        ],
+        "Coordinates": "33.4649791, -111.9875542",
+        "Created at": "2026-12-23T19:05:01.000Z",
+        "Modified at": "2026-12-23T19:05:01.000Z"
+      }
+    },
+    {
+      "id": "gristLocations79",
+      "createdTime": "2026-12-23T19:05:01.000Z",
+      "fields": {
+        "Location": "Paragon Escape Games (Mesa)",
+        "City": "Mesa",
+        "Region": "Arizona",
+        "Country": "United States",
+        "Location URL": "https://paragonescape.com/",
+        "Company": [
+          "gristCompanies66"
+        ],
+        "Coordinates": "33.2837234, -111.6408732",
+        "Created at": "2026-12-23T19:05:01.000Z",
+        "Modified at": "2026-12-23T19:05:01.000Z"
+      }
+    },
+    {
+      "id": "gristLocations80",
+      "createdTime": "2026-12-23T19:05:01.000Z",
+      "fields": {
+        "Location": "Paranoia Quest (Tempe)",
+        "City": "Tempe",
+        "Region": "Arizona",
+        "Country": "United States",
+        "Location URL": "https://www.paranoiaquest.com/tempe/",
+        "Company": [
+          "gristCompanies67"
+        ],
+        "Coordinates": "33.3412224, -111.9670752",
+        "Created at": "2026-12-23T19:05:01.000Z",
+        "Modified at": "2026-12-23T19:05:01.000Z"
       }
     }
   ]

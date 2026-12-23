@@ -1,7 +1,7 @@
 {
   "table": "Companies",
-  "syncedAt": "2026-12-23T19:01:54.806397+00:00",
-  "count": 64,
+  "syncedAt": "2026-12-23T19:11:07.775414+00:00",
+  "count": 67,
   "records": [
     {
       "id": "rec0Mh2XfDYRXjiYV",
@@ -623,6 +623,36 @@
         "Company": "Live Cinema",
         "Created at": "2026-08-19T19:18:58.000Z",
         "Modified at": "2026-08-19T19:19:25.000Z"
+      }
+    },
+    {
+      "id": "gristCompanies65",
+      "createdTime": "2026-12-23T19:05:00.000Z",
+      "fields": {
+        "Company": "The Immersive Machine",
+        "Company URL": "https://theimmersivemachine.com/",
+        "Created at": "2026-12-23T19:05:00.000Z",
+        "Modified at": "2026-12-23T19:05:00.000Z"
+      }
+    },
+    {
+      "id": "gristCompanies66",
+      "createdTime": "2026-12-23T19:05:00.000Z",
+      "fields": {
+        "Company": "Paragon Escape Games",
+        "Company URL": "https://paragonescape.com/",
+        "Created at": "2026-12-23T19:05:00.000Z",
+        "Modified at": "2026-12-23T19:05:00.000Z"
+      }
+    },
+    {
+      "id": "gristCompanies67",
+      "createdTime": "2026-12-23T19:05:00.000Z",
+      "fields": {
+        "Company": "Paranoia Quest",
+        "Company URL": "https://www.paranoiaquest.com/",
+        "Created at": "2026-12-23T19:05:00.000Z",
+        "Modified at": "2026-12-23T19:05:00.000Z"
       }
     }
   ]
