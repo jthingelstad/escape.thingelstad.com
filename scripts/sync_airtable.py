@@ -142,18 +142,23 @@ def photo_aspect_ratio_matches(path, attachment, tolerance=0.01):
     return abs(local_ratio - expected_ratio) <= tolerance * expected_ratio
 
 
-def download_team_photo(attachment, airtable_id):
-    """Download a Team Photo attachment from Airtable if needed."""
+def download_team_photo(attachment, airtable_id, refresh=False):
+    """Download a Team Photo attachment if needed, or in any case with refresh.
+
+    Returns None when the photo could not be had, and with refresh when the
+    replacement could not, so the caller never records an old photo as new.
+    """
     ext = os.path.splitext(attachment.get("filename", "photo.jpg"))[1] or ".jpg"
     filename = f"team_{airtable_id}{ext}"
     dest = os.path.join(IMAGES_DIR, filename)
 
     has_existing_photo = os.path.isfile(dest)
-    if has_existing_photo and photo_aspect_ratio_matches(dest, attachment):
+    if has_existing_photo and not refresh and photo_aspect_ratio_matches(dest, attachment):
         return filename
 
     if has_existing_photo:
-        print(f"  Refreshing team photo with mismatched orientation: {filename}")
+        reason = "replaced" if refresh else "with mismatched orientation"
+        print(f"  Refreshing team photo {reason}: {filename}")
 
     url = attachment.get("url")
     if not url:
@@ -162,7 +167,7 @@ def download_team_photo(attachment, airtable_id):
 
     temp_path = None
     try:
-        req = urllib.request.Request(url)
+        req = urllib.request.Request(url, headers=attachment.get("headers", {}))
         with urllib.request.urlopen(req) as resp:
             with tempfile.NamedTemporaryFile(
                 dir=IMAGES_DIR,
@@ -183,7 +188,7 @@ def download_team_photo(attachment, airtable_id):
             f"  Warning: Failed to download team photo for {airtable_id}: {exc}",
             file=sys.stderr,
         )
-        return filename if has_existing_photo else None
+        return filename if has_existing_photo and not refresh else None
 
 
 def normalize_room_assets(records):
