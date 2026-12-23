@@ -2,7 +2,7 @@
 
 The Escaping Things escape room team site, published at **[escape.thingelstad.com](https://escape.thingelstad.com)**.
 
-This is an Eleventy-powered static site built from a normalized Airtable dataset. The current site includes:
+This is an Eleventy-powered static site built from a normalized dataset kept in Grist. The current site includes:
 
 - public room totals and played/scheduled breakdowns computed from the current snapshots
 - country, company, trip, list, theme, award, and player coverage derived from the catalog
@@ -26,13 +26,13 @@ No framework, no client-side data fetching, no runtime backend.
 
 ## Data Model
 
-Raw Airtable snapshots live in `src/_data/airtable/` and are synced with:
+The data is edited in Grist. Raw snapshots of it live in `src/_data/airtable/` (the name and the record shape are from Airtable, the source until December 2026) and are synced with:
 
 ```bash
 npm run sync
 ```
 
-The sync script pulls these Airtable tables:
+The sync script pulls these Grist tables:
 
 - `Companies`
 - `Locations`
@@ -41,7 +41,7 @@ The sync script pulls these Airtable tables:
 - `Awards`
 - `Trips`
 - `Lists`
-- `List Items`
+- `List_Items`
 - `Rooms`
 - `Experiences`
 
@@ -105,7 +105,7 @@ Build the site:
 npm run build
 ```
 
-Refresh Airtable snapshots:
+Refresh the snapshots:
 
 ```bash
 npm run sync
@@ -130,43 +130,40 @@ The test suite covers:
 - list and list-item relationship handling
 - browser-level filter smoke tests using `jsdom`
 
-## Airtable Sync
+## Grist Sync
 
-The data is moving to Grist. Until the cutover, Airtable is the source and `npm run sync:grist` is
-there to compare against it: see [docs/GRIST-MIGRATION.md](docs/GRIST-MIGRATION.md).
+The data moved from Airtable to Grist in December 2026: see [docs/GRIST-MIGRATION.md](docs/GRIST-MIGRATION.md).
 
 The sync script reads these environment variables:
 
-- `AIRTABLE_PAT`
-- `AIRTABLE_BASE_ID`
-It also reads `.env` in the project root if present.
+- `GRIST_API_KEY`
+- `GRIST_DOC_ID`
 
-Public rooms must have a game name, a valid date and status, and exactly one valid location. `npm run sync`, the catalog build, and the automated sync workflow fail before publishing when those contracts are broken. Hidden records may remain incomplete while they are being prepared.
+It also reads `.env` in the project root if present. The key opens more than this document, so it stays on Otto and never goes into this repository's Actions secrets.
 
-The public room number is derived from chronological catalog order (date, then optional `Order`) and is therefore contiguous across visible rooms. Airtable `Room ID` is now optional legacy metadata: when present it must be a positive, unique integer, but it is not used for display numbers, counts, or canonical links. Airtable autonumber gaps are expected and harmless.
+Public rooms must have a game name, a valid date and status, and exactly one valid location. `npm run sync`, the catalog build, and `scripts/publish.sh` fail before publishing when those contracts are broken. Hidden records may remain incomplete while they are being prepared.
 
-When multiple public rooms share a date, each must have a unique positive `Order` value. That makes the public sequence deterministic without depending on Airtable record order.
+The public room number is derived from chronological catalog order (date, then optional `Order`) and is therefore contiguous across visible rooms. `Room ID` is optional legacy metadata: when present it must be a positive, unique integer, but it is not used for display numbers, counts, or canonical links. Gaps in it are expected and harmless.
+
+When multiple public rooms share a date, each must have a unique positive `Order` value. That makes the public sequence deterministic without depending on record order.
 
 Canonical room links use `/room/YYYY-MM-DD/room-name/`. Previously published `/room/Room-ID-room-name/` links are generated as redirect pages so old bookmarks continue to work.
 
 When adding rooms:
 
-1. Complete the required room fields and relationships in Airtable; keep unfinished records hidden.
-2. Run `npm run sync`.
-3. Review the snapshot and downloaded-photo diff.
-4. Run `npm test` and `npm run build` before publishing.
+1. Complete the required room fields and relationships in Grist; keep unfinished records hidden.
+2. Start `publish-escaping-things` in Dagu, or run `scripts/publish.sh`. `scripts/publish.sh --check` does everything but publish.
 
 ### Morty awards
 
-Refresh the local Morty award cache and preview missing Airtable links with:
+Refresh the local Morty award cache and preview missing award links with:
 
 ```bash
 uv run --locked --no-dev python scripts/scrape_morty_awards.py --scrape
 ```
 
 The preview is read-only. Review its proposed and unmapped awards, then apply the cached
-results with `--apply`. The Airtable personal access token must have `data.records:write`
-access to this base. Apply mode merges links against each live award record, so it will not
+results with `--apply`. This writes to Grist. Apply mode merges links against each live award record, so it will not
 remove links added after the last local snapshot.
 
 ## Search
@@ -178,13 +175,13 @@ The site separates typed browsing from text search:
 
 Catalog filters, sort order, and the selected map room are URL state. User changes create browser-history entries, so Back and Forward restore prior views. Room links include a validated `from` context so room detail navigation can return to the filtered catalog, map, trip, list, or player page.
 
-Featured player and trip routes are pinned by Airtable record ID in `src/_data/publicSlugs.json`. Add a stable entry there before publishing a newly featured entity; later display-name edits will not change its existing public URL.
+Featured player and trip routes are pinned by record ID in `src/_data/publicSlugs.json`. Add a stable entry there before publishing a newly featured entity; later display-name edits will not change its existing public URL.
 
 ## Deployment
 
 Pushes to `main` trigger `.github/workflows/deploy.yml`, which tests and builds the site and publishes it to S3 and CloudFront. `AGENTS.md` ("S3 and CloudFront") has the stacks, the 301 redirects and the per-file content types.
 
-Airtable data refreshes are manual. The Sync Airtable & Deploy workflow (`.github/workflows/sync-and-deploy.yml`, run from the Actions tab via `workflow_dispatch`) syncs Airtable, validates and builds the site, commits any changed snapshots and images as `Update room data.`, and deploys. `scripts/update.sh` does the same refresh locally: it pulls, runs `npm run sync`, tests and builds, then commits and pushes any data changes so `deploy.yml` publishes them.
+Data changes are published by hand. `scripts/publish.sh` works in a throwaway worktree of `main`: it syncs from Grist, tests and builds the site, commits any changed snapshots and images as `Update room data.`, pushes, waits for `deploy.yml` to publish, and checks the live room data. On Otto it is the Dagu job `publish-escaping-things`, which has no schedule. The job `back-up-escaping-things` saves the Grist document and its new photos every night (`scripts/backup_grist.py`).
 
 ## License
 

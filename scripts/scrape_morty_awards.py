@@ -7,8 +7,7 @@ JSON payload, and matches them against the award records in the local snapshots.
 Scraping is slow (~5 min), so results are cached locally. Use --scrape to
 refresh the cache from Morty. Subsequent runs reuse the cache automatically.
 
-By default runs in dry-run mode. Pass --apply to update Airtable, or --apply --to grist
-to update the Grist document (docs/GRIST-MIGRATION.md).
+By default runs in dry-run mode. Pass --apply to update the Grist document.
 
 Requires env vars (for --apply only):
   AIRTABLE_PAT       - Airtable Personal Access Token
@@ -18,9 +17,9 @@ Requires env vars (for --apply only):
 Usage:
   python3 scripts/scrape_morty_awards.py --scrape    # fetch fresh data from Morty
   python3 scripts/scrape_morty_awards.py             # dry-run using cached data
-  python3 scripts/scrape_morty_awards.py --apply     # write to Airtable using cached data
+  python3 scripts/scrape_morty_awards.py --apply     # write to Grist using cached data
   python3 scripts/scrape_morty_awards.py --scrape --apply  # scrape + apply in one step
-  python3 scripts/scrape_morty_awards.py --apply --to grist  # write to Grist instead
+  python3 scripts/scrape_morty_awards.py --apply --to airtable  # the old base, only for going back
 """
 
 from __future__ import annotations
@@ -323,9 +322,7 @@ def link_awards_in_grist(grist, links_to_add):
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(
-        description="Scrape Morty award data and link to Airtable awards."
-    )
+    parser = argparse.ArgumentParser(description="Scrape Morty award data and link to our awards.")
     parser.add_argument(
         "--scrape",
         action="store_true",
@@ -339,8 +336,8 @@ def parse_args():
     parser.add_argument(
         "--to",
         choices=["airtable", "grist"],
-        default="airtable",
-        help="Where --apply writes. Airtable until the move to Grist is done.",
+        default="grist",
+        help="Where --apply writes. Airtable is only for going back (docs/GRIST-MIGRATION.md).",
     )
     parser.add_argument(
         "--room",
@@ -525,8 +522,8 @@ def main():
 
     if unmapped:
         print(f"\nUnmapped awards ({len(unmapped)} total):")
-        print("  These are from known organizations but have no matching Airtable award record.")
-        print("  Create the award in Airtable first, then re-run this script.\n")
+        print("  These are from known organizations but have no matching award record.")
+        print("  Create the award in Grist and sync first, then re-run this script.\n")
         seen = set()
         for game, morty_id, display, org, name, year in sorted(
             unmapped, key=lambda x: (x[3], x[2])
@@ -552,7 +549,7 @@ def main():
         for _, _, _, org, name, year in ignored:
             ignored_keys.add((org or "Unknown", name, year))
         print(f"\nIgnored awards ({len(ignored_keys)} unique, {len(ignored)} total):")
-        print("  Organization not tracked in Airtable. Add the organization to use these.")
+        print("  Organization not tracked in Grist. Add the organization to use these.")
         for org, name, year in sorted(ignored_keys):
             year_label = f" ({year})" if year else ""
             print(f"  [{org}] {name}{year_label}")

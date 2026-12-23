@@ -2,10 +2,10 @@
 // into the key value store, the pages the build no longer writes removed, then the cache cleared and
 // the result read back through CloudFront.
 //
-// CI runs it as the delivery role after the tests pass, from both .github/workflows/deploy.yml (a push to
-// main) and sync-and-deploy.yml (the Airtable sync, run by hand); it also runs from this Mac as the cloud-engineer identity. Either way it refuses to publish when the site
-// stack's live template differs from infra/generated/site.json: infrastructure changes go out first,
-// on their own (`npm run infra -- site`).
+// CI runs it as the delivery role after the tests pass, from .github/workflows/deploy.yml (a push to
+// main); it also runs from this Mac as the cloud-engineer identity. Either way it refuses to publish when
+// the site stack's live template differs from infra/generated/site.json: infrastructure changes go out
+// first, on their own (`npm run infra -- site`).
 //
 //   node scripts/deploy-aws.mjs          upload what changed (by MD5) and remove what is gone
 //   node scripts/deploy-aws.mjs --all    upload every file, after a change to publish-plan.mjs
