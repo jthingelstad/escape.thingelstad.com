@@ -213,7 +213,7 @@ def build_snapshots(tables, attachments, existing_photos=()):
 
 
 def previous_photo_ids():
-    """The Grist photo each room had at the last sync, from the committed snapshot."""
+    """The id of the photo each room had at the last sync, from the committed snapshot."""
     path = os.path.join(sync_airtable.DATA_DIR, "rooms.json")
     if not os.path.isfile(path):
         return {}
@@ -222,10 +222,19 @@ def previous_photo_ids():
     photos = {}
     for record in records:
         attachments = record.get("fields", {}).get("Team Photo")
-        # Airtable's own attachment ids are strings ("att..."), Grist's are numbers.
-        if attachments and isinstance(attachments[0].get("id"), int):
-            photos[record["id"]] = attachments[0]["id"]
+        if attachments:
+            photos[record["id"]] = attachments[0].get("id")
     return photos
+
+
+def needs_refresh(photo_id, previous_id):
+    """Whether a photo file already in the repo may be another picture than this one.
+
+    A room with no photo at the last sync may still have an older file. A photo
+    last synced from Airtable, whose ids are strings ("att..."), was carried to
+    Grist as it was, so its file stays.
+    """
+    return not isinstance(previous_id, str) and previous_id != photo_id
 
 
 def sync_photos(grist, rooms, previous):
@@ -238,8 +247,8 @@ def sync_photos(grist, rooms, previous):
                 "url": grist.attachment_url(photo["id"]),
                 "headers": grist.headers,
             }
-            replaced = previous.get(room["id"], photo["id"]) != photo["id"]
-            if not download_team_photo(attachment, room["id"], refresh=replaced):
+            refresh = needs_refresh(photo["id"], previous.get(room["id"]))
+            if not download_team_photo(attachment, room["id"], refresh=refresh):
                 failed.append(room["fields"]["Game"])
     if failed:
         raise RuntimeError(f"Could not download the photo for: {', '.join(failed)}")
