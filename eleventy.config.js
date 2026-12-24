@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const { eleventyImageTransformPlugin } = require("@11ty/eleventy-img");
 const { roomSlug, slugify } = require("./lib/catalog");
 const { isPlayed, playedAt, summarizeRoom } = require("./lib/feed");
+const { tripRoomWords } = require("./lib/trip-room-words");
 
 function featuredEntityUrl(type, entity) {
   return `/${type}/${encodeURIComponent(entity.slug)}/`;
@@ -94,6 +95,8 @@ module.exports = function(eleventyConfig) {
       day: "numeric"
     });
   });
+
+  eleventyConfig.addFilter("tripRoomWords", tripRoomWords);
 
   eleventyConfig.addFilter("formatLocation", (loc) => {
     if (!loc) return "";
