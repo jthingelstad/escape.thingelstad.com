@@ -314,7 +314,7 @@
   transform: rotate(-90deg);
 }
 
-.filter-bar.collapsed .filter-bar-body {
+.filter-bar.collapsed {
   display: none;
 }
 
@@ -477,9 +477,11 @@
   z-index: 1;
 }
 
+/* The hourglass and camera drawings sit on cream, so they need more shade than a photo for the
+   same light text to read. */
 .room-card-no-photo .room-card-link::after {
   background:
-    linear-gradient(180deg, rgba(14, 17, 22, 0.1) 0%, rgba(14, 17, 22, 0.05) 32%, rgba(14, 17, 22, 0.3) 100%);
+    linear-gradient(180deg, rgba(14, 17, 22, 0.72) 0%, rgba(14, 17, 22, 0.4) 40%, rgba(14, 17, 22, 0.9) 78%);
 }
 
 .room-card-top-left,
@@ -618,11 +620,6 @@
   letter-spacing: 0.04em;
 }
 
-.room-card-no-photo .room-card-meta-row {
-  color: var(--color-text-soft);
-  text-shadow: none;
-}
-
 .room-card-emojify {
   font-size: 0.82rem;
   letter-spacing: 0.06em;
@@ -633,19 +630,6 @@
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.15;
-}
-
-.room-card-no-photo .room-card-room {
-  color: var(--color-text);
-  text-shadow: none;
-}
-
-.room-card-no-photo .room-card-date,
-.room-card-no-photo .room-card-company,
-.room-card-no-photo .room-card-location-primary,
-.room-card-no-photo .room-card-location-secondary {
-  color: var(--color-text-soft);
-  text-shadow: none;
 }
 
 .room-rating-pill-score,
@@ -1224,10 +1208,6 @@ h2:hover > .heading-anchor,
     opacity: 1;
     pointer-events: none;
     transform: translateY(105%);
-  }
-
-  .filter-bar.collapsed .filter-bar-body {
-    display: block;
   }
 
   .filter-bar-body {
