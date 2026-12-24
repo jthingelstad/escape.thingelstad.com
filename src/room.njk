@@ -166,13 +166,15 @@ permalink: /room/{{ room.slug }}/
               </div>
               {% endif %}
             </div>
+            {% if room.stats.timePercentile != null %}
             <div class="room-stat-card">
               <div class="room-stat-value">{{ room.stats.timePercentile }}%</div>
               <div class="room-stat-label">Time vs. our other rooms</div>
               <div class="room-stat-compare">
-                More time left than in {{ room.stats.timePercentile }}% of our rooms
+                More time left than in {{ room.stats.timePercentile }}% of our other rooms
               </div>
             </div>
+            {% endif %}
             {% endif %}
 
             <div class="room-stat-card">
