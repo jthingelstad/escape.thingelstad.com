@@ -237,8 +237,34 @@ def needs_refresh(photo_id, previous_id):
     return not isinstance(previous_id, str) and previous_id != photo_id
 
 
+def remove_other_extensions(room_id, filename):
+    """Remove the room's photo files other than `filename`, and return their names.
+
+    A photo replaced by one of another type (.jpg, then .png) is written under a
+    new name, and the build publishes all of src/images, so the old file would
+    stay public. Only this room's files go, and never one whose name differs
+    from `filename` in case alone: on a Mac's disk that is the same file.
+    """
+    stem = f"team_{room_id}"
+    removed = []
+    for name in sorted(os.listdir(sync_airtable.IMAGES_DIR)):
+        path = os.path.join(sync_airtable.IMAGES_DIR, name)
+        if os.path.splitext(name)[0] != stem or name.lower() == filename.lower():
+            continue
+        if os.path.isfile(path):
+            os.remove(path)
+            print(f"  Removed the photo it replaces: {name}")
+            removed.append(name)
+    return removed
+
+
 def sync_photos(grist, rooms, previous):
-    """Download the photos the repo does not have, and the ones replaced since the last sync."""
+    """Download the photos the repo does not have, and the ones replaced since the last sync.
+
+    A room's files of another type than its photo are removed once the photo is
+    in place. The photo of a room that has been deleted, or has no photo any
+    more, is left where it is.
+    """
     failed = []
     for room in rooms:
         for photo in room["fields"].get("Team Photo", [])[:1]:
@@ -248,8 +274,11 @@ def sync_photos(grist, rooms, previous):
                 "headers": grist.headers,
             }
             refresh = needs_refresh(photo["id"], previous.get(room["id"]))
-            if not download_team_photo(attachment, room["id"], refresh=refresh):
+            filename = download_team_photo(attachment, room["id"], refresh=refresh)
+            if not filename:
                 failed.append(room["fields"]["Game"])
+                continue
+            remove_other_extensions(room["id"], filename)
     if failed:
         raise RuntimeError(f"Could not download the photo for: {', '.join(failed)}")
 
