@@ -226,7 +226,9 @@ identity** with `npm run infra -- certificate|site|delivery` (`--plan` prints th
 - `escape-delivery`: the role GitHub Actions assumes (`vars.AWS_DEPLOY_ROLE_ARN`), `main` only. It can
   publish into the bucket, update the redirect store and clear the cache; it cannot change the stacks.
 
-`deploy.yml` publishes the tested build on a push to `main`. Data changes arrive that way too:
+`deploy.yml` publishes the tested build on a push to `main`. A pull request runs its two test jobs
+(`python-quality`, `build`) and stops: the deploy job, the only one that asks for an AWS identity, runs
+only for a push to `main`, and a pull request's run sits in a concurrency group of its own. Data changes arrive that way too:
 `scripts/publish.sh` (the Dagu job `publish-escaping-things`, started by hand) syncs from Grist and pushes.
 
 **Legacy room routes are real 301s.** The build writes `_redirects.json` (`src/redirects-map.njk`, from

@@ -2,17 +2,24 @@ name: Deploy to S3 and CloudFront
 
 # Tests and builds the site, then publishes it to S3 behind CloudFront (infra/, scripts/deploy-aws.mjs).
 # GitHub Pages served the site until the DNS moved to CloudFront on 2026-10-26.
+#
+# A pull request runs the two test jobs (python-quality, build) and stops: the deploy job runs
+# only for a push to main, and it is the only job that asks for an AWS identity.
 
 on:
   push:
     branches: [main]
+  pull_request:
 
 permissions:
   contents: read
 
+# Pushes to main share one group, so deploys run one at a time and none is cut short. A pull
+# request gets a group of its own: in the deploy group its run could take the place of a main
+# deploy that is waiting its turn. A new push to a pull request cancels that request's older run.
 concurrency:
-  group: deploy
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -68,7 +75,7 @@ jobs:
   # value store, the cache cleared, then the result read back through the distribution.
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
