@@ -7,7 +7,14 @@ from unittest.mock import patch
 from PIL import Image
 
 from scripts.sync_airtable import download_team_photo
-from scripts.sync_grist import FIELDS, GRIST_TABLES, build_snapshots, photo_filename, sync_photos
+from scripts.sync_grist import (
+    FIELDS,
+    GRIST_TABLES,
+    build_snapshots,
+    photo_filename,
+    remove_other_extensions,
+    sync_photos,
+)
 
 CREATED = 1700000000
 
@@ -133,6 +140,15 @@ class BuildSnapshotsTests(unittest.TestCase):
 
 
 class PhotoTests(unittest.TestCase):
+    def setUp(self):
+        # No test here reads or changes the repo's own photos.
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.images = Path(directory.name)
+        images = patch("scripts.sync_airtable.IMAGES_DIR", directory.name)
+        images.start()
+        self.addCleanup(images.stop)
+
     def test_keeps_the_case_of_the_file_in_the_repo(self):
         existing = ["team_recRoom.JPG"]
 
@@ -178,6 +194,49 @@ class PhotoTests(unittest.TestCase):
                 download_team_photo(attachment, "recRoom", refresh=True)
 
             self.assertEqual(current.read_bytes(), new.read_bytes())
+
+    def test_a_photo_of_another_type_does_not_leave_the_old_file(self):
+        source = self.images / "source.png"
+        Image.new("RGB", (40, 30), "blue").save(source)
+        old = self.images / "team_recRoom.jpg"
+        Image.new("RGB", (40, 30), "red").save(old)
+        others = [self.images / "team_recRoomTwo.jpg", self.images / "team_recOther.jpg"]
+        for other in others:
+            other.write_bytes(b"another room")
+        grist = unittest.mock.Mock(headers={})
+        grist.attachment_url.return_value = source.as_uri()
+        attachments = {7: {"fileName": "vault.png"}}
+        rooms = build_snapshots(document(), attachments)["rooms"]
+
+        sync_photos(grist, rooms, {"recRoom": 6})
+
+        self.assertTrue((self.images / "team_recRoom.png").is_file())
+        self.assertFalse(old.exists())
+        for other in others:
+            self.assertTrue(other.is_file(), other.name)
+
+    def test_the_old_file_stays_when_the_new_photo_cannot_be_had(self):
+        old = self.images / "team_recRoom.jpg"
+        Image.new("RGB", (40, 30), "red").save(old)
+        grist = unittest.mock.Mock(headers={})
+        grist.attachment_url.return_value = (self.images / "missing.png").as_uri()
+        rooms = build_snapshots(document(), {7: {"fileName": "vault.png"}})["rooms"]
+
+        with self.assertRaisesRegex(RuntimeError, "The Vault"):
+            sync_photos(grist, rooms, {"recRoom": 6})
+
+        self.assertTrue(old.is_file())
+
+    def test_removing_other_types_keeps_the_photo_and_its_case(self):
+        kept = self.images / "team_recRoom.JPG"
+        kept.write_bytes(b"photo")
+        (self.images / "team_recRoom.png").write_bytes(b"old")
+        (self.images / "team_recRoom.jpeg").write_bytes(b"older")
+
+        removed = remove_other_extensions("recRoom", "team_recRoom.jpg")
+
+        self.assertEqual(removed, ["team_recRoom.jpeg", "team_recRoom.png"])
+        self.assertEqual([path.name for path in self.images.iterdir()], ["team_recRoom.JPG"])
 
 
 if __name__ == "__main__":
