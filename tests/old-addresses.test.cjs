@@ -9,7 +9,8 @@ const train = { airtableId: 'rec1', slug: '2025-04-05/crazy-train', legacySlug: 
 const renamed = { airtableId: 'rec1', slug: '2025-04-05/crazy-train-ride', legacySlug: '67-crazy-train-ride' };
 
 test('a renamed room keeps both addresses it had', () => {
-  const { aliases, added } = keepOldAddresses(catalog(train), catalog(renamed), { rec9: ['2020-01-01/other'] });
+  const other = { airtableId: 'rec9', slug: '2020-01-01/another', legacySlug: '9-another' };
+  const { aliases, added } = keepOldAddresses(catalog(train, other), catalog(renamed, other), { rec9: ['2020-01-01/other'] });
 
   assert.deepEqual(aliases, { rec9: ['2020-01-01/other'], rec1: ['2025-04-05/crazy-train', '67-crazy-train'] });
   assert.deepEqual(added, ['2025-04-05/crazy-train', '67-crazy-train']);
@@ -29,4 +30,6 @@ test('an address in use again is a page, not a redirect', () => {
 
 test('a room taken out of Grist has nowhere to send its address', () => {
   assert.deepEqual(keepOldAddresses(catalog(train), catalog(), {}).aliases, {});
+  const once = keepOldAddresses(catalog(train), catalog(renamed), {}).aliases;
+  assert.deepEqual(keepOldAddresses(catalog(renamed), catalog(), once).aliases, {});
 });

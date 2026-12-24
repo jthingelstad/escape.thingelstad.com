@@ -134,11 +134,11 @@ function buildStats(allRooms) {
     }
 
     favoriteVoteCount += room.ratingSummary.bestThingsCount;
-    if (room.ratingSummary.count > 0) {
+    if (room.ratingSummary.ratedCount > 0) {
       ratedRoomCount += 1;
-      totalRatings += room.ratingSummary.count;
+      totalRatings += room.ratingSummary.ratedCount;
       if (room.ratingSummary.average != null) {
-        totalRatingValue += room.ratingSummary.average * room.ratingSummary.count;
+        totalRatingValue += room.ratingSummary.average * room.ratingSummary.ratedCount;
       }
     }
   });
@@ -170,7 +170,7 @@ function buildStats(allRooms) {
 
   const ratingBuckets = Array(10).fill(0);
   played.forEach((room) => {
-    if (room.ratingSummary.count > 0 && room.ratingSummary.average != null) {
+    if (room.ratingSummary.ratedCount > 0 && room.ratingSummary.average != null) {
       const index = Math.min(Math.max(Math.round(room.ratingSummary.average * 2) - 1, 0), 9);
       ratingBuckets[index] += 1;
     }

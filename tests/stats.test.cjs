@@ -18,7 +18,7 @@ function makeRoom({ id, date, status }) {
     awards: [],
     trips: [],
     lists: [],
-    ratingSummary: { count: 0, average: null, bestThingsCount: 0 }
+    ratingSummary: { count: 0, ratedCount: 0, average: null, bestThingsCount: 0 }
   };
 }
 
@@ -37,4 +37,12 @@ test('scheduled rooms stay available for planning without entering team statisti
   assert.equal(stats.charts.cumulativeStreak.length, 1);
   assert.deepEqual(stats.charts.roomsPerYear.labels, ['2025']);
   assert.equal(Object.hasOwn(stats.charts.roomsPerYear, 'scheduled'), false);
+});
+
+test('a review without a rating does not weigh in the average', () => {
+  const half = { ...makeRoom({ id: 1, date: '2025-01-01', status: 'Escaped' }), ratingSummary: { count: 4, ratedCount: 1, average: 2, bestThingsCount: 1 } };
+  const full = { ...makeRoom({ id: 2, date: '2025-02-01', status: 'Escaped' }), ratingSummary: { count: 1, ratedCount: 1, average: 5, bestThingsCount: 0 } };
+  const stats = buildStats([half, full]);
+
+  assert.equal(stats.averageRating, 3.5);
 });
