@@ -57,7 +57,13 @@ function horizontalBarOptions() {
         ...defaultChartOptions.scales.y,
         ticks: {
           ...defaultChartOptions.scales.y.ticks,
-          autoSkip: false
+          autoSkip: false,
+          // Chart.js cuts the start off a label wider than its share of the
+          // card, so a long "Program: award" name goes on two lines.
+          callback(value) {
+            const label = this.getLabelForValue(value);
+            return label.length > 20 ? label.split(/(?<=:) /) : label;
+          }
         }
       }
     }
