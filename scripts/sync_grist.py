@@ -263,7 +263,7 @@ def sync_photos(grist, rooms, previous):
 
     A room's files of another type than its photo are removed once the photo is
     in place. The photo of a room that has been deleted, or has no photo any
-    more, is left where it is.
+    more, goes in remove_unclaimed_photos, after every download has worked.
     """
     failed = []
     for room in rooms:
@@ -283,6 +283,39 @@ def sync_photos(grist, rooms, previous):
         raise RuntimeError(f"Could not download the photo for: {', '.join(failed)}")
 
 
+# More unclaimed photos than this in one sync is not a tidy-up, it is a Grist
+# answer that came back short. The sync stops and removes nothing.
+UNCLAIMED_PHOTO_LIMIT = 3
+
+
+def remove_unclaimed_photos(rooms, limit=UNCLAIMED_PHOTO_LIMIT, confirmed=False):
+    """Remove the team photos no room claims, and return their names.
+
+    The build publishes all of src/images, so the photo of a deleted room, or
+    one taken off its room, would stay public at its old address. A photo is
+    claimed by a room that has a Team Photo. More than `limit` unclaimed photos
+    stops the sync with nothing removed, unless `confirmed` (--prune-photos).
+    """
+    claimed = {f"team_{room['id']}".lower() for room in rooms if room["fields"].get("Team Photo")}
+    unclaimed = [
+        name
+        for name in sorted(os.listdir(sync_airtable.IMAGES_DIR))
+        if name.startswith("team_")
+        and os.path.splitext(name)[0].lower() not in claimed
+        and os.path.isfile(os.path.join(sync_airtable.IMAGES_DIR, name))
+    ]
+    if len(unclaimed) > limit and not confirmed:
+        raise RuntimeError(
+            f"{len(unclaimed)} photos belong to no room ({', '.join(unclaimed[:5])}...). "
+            f"More than {limit} at once looks like a short answer from Grist, so none was removed. "
+            "If the rooms really are gone, run the sync again with --prune-photos."
+        )
+    for name in unclaimed:
+        os.remove(os.path.join(sync_airtable.IMAGES_DIR, name))
+        print(f"  Removed a photo no room claims: {name}")
+    return unclaimed
+
+
 def main():
     load_dotenv()
     grist = from_env()
@@ -298,6 +331,7 @@ def main():
 
         print("Syncing local team photos...")
         sync_photos(grist, snapshots["rooms"], previous_photo_ids())
+        remove_unclaimed_photos(snapshots["rooms"], confirmed="--prune-photos" in sys.argv[1:])
     except (RuntimeError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)

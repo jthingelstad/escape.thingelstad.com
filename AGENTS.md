@@ -252,6 +252,11 @@ a new kind of file needs an entry there. Pages are five minutes in browsers and 
 browsers: a room photo in `/images/rooms/` is named by its Airtable record and keeps that name when it is
 replaced.
 
+The build publishes all of `src/images`, so the Grist sync removes a team photo no room claims (the
+room was deleted, or its photo taken off). More than three at once stops the sync with nothing
+removed, because that is what a short answer from Grist looks like; `npm run sync -- --prune-photos`
+confirms a real clear-out.
+
 `npm run deploy:aws` (`scripts/deploy-aws.mjs`) refuses unless the site stack's live template equals
 `infra/generated/site.json`, so infrastructure goes out first, on its own. It uploads the files whose
 MD5 changed (`--all` re-uploads everything, needed after a `publish-plan.mjs` change), syncs the

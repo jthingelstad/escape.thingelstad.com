@@ -13,6 +13,7 @@ from scripts.sync_grist import (
     build_snapshots,
     photo_filename,
     remove_other_extensions,
+    remove_unclaimed_photos,
     sync_photos,
 )
 
@@ -148,6 +149,39 @@ class PhotoTests(unittest.TestCase):
         images = patch("scripts.sync_airtable.IMAGES_DIR", directory.name)
         images.start()
         self.addCleanup(images.stop)
+
+    def test_a_photo_no_room_claims_is_removed(self):
+        rooms = [
+            {"id": "recKept", "fields": {"Team Photo": [{"id": 1}]}},
+            {"id": "recNoPhoto", "fields": {}},
+        ]
+        for name in (
+            "team_recKept.JPG",
+            "team_recNoPhoto.jpg",
+            "team_recDeleted.png",
+            "placeholder.svg",
+        ):
+            (self.images / name).write_bytes(b"x")
+
+        removed = remove_unclaimed_photos(rooms)
+
+        self.assertEqual(removed, ["team_recDeleted.png", "team_recNoPhoto.jpg"])
+        self.assertEqual(
+            sorted(path.name for path in self.images.iterdir()),
+            ["placeholder.svg", "team_recKept.JPG"],
+        )
+
+    def test_a_short_answer_from_grist_removes_no_photo(self):
+        names = [f"team_rec{number}.jpg" for number in range(5)]
+        for name in names:
+            (self.images / name).write_bytes(b"x")
+
+        with self.assertRaisesRegex(RuntimeError, "5 photos belong to no room"):
+            remove_unclaimed_photos([])
+        self.assertEqual(sorted(path.name for path in self.images.iterdir()), names)
+
+        self.assertEqual(remove_unclaimed_photos([], confirmed=True), names)
+        self.assertEqual(list(self.images.iterdir()), [])
 
     def test_keeps_the_case_of_the_file_in_the_repo(self):
         existing = ["team_recRoom.JPG"]
