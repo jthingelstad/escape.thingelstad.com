@@ -282,6 +282,8 @@ All single-key and `g`-prefix shortcuts are suppressed when an input/textarea/se
 - Grist is the source of the data (`docs/GRIST-MIGRATION.md`). Never commit snapshots written by `npm run sync:airtable`: that would undo every edit made in Grist. It is kept until Airtable is retired, only for going back.
 - The Grist key opens more than this document. It stays in `.env` on Otto: never print it or add it to this repository's Actions secrets.
 - `npm run sync` is the source-data refresh step; there is no separate export pipeline to regenerate a flat room file.
+- A room's address comes from its date and name, so correcting either moves the page. `npm run sync` then adds the old addresses to `src/_data/roomRouteAliases.json`, which the redirect map is built from: commit it with the snapshots, as `scripts/publish.sh` does.
+- An untouched number cell is 0 in Grist, not empty. The sync drops a 0 rating, list position or coordinate pair; a Time Left of 0 is real (`ZERO_IS_EMPTY` in `scripts/sync_grist.py`).
 - Prefer working from the normalized catalog rather than rebuilding ad hoc Airtable link resolution in page-specific files.
 - Keep the typed entity model intact: do not reintroduce generic tag plumbing.
 - Trip pages include an ordered room-card section and a route map with numbered stops.

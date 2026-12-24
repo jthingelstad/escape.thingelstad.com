@@ -128,6 +128,24 @@ class BuildSnapshotsTests(unittest.TestCase):
         self.assertEqual(records[0]["fields"]["Coordinates"], "44.9, -93.1")
         self.assertNotIn("Coordinates", records[1]["fields"])
 
+    def test_a_number_cell_nobody_filled_in_is_empty(self):
+        changes = {
+            "locations": [
+                *document()["locations"],
+                row("locations", 2, Company=1, City="Paul", Latitude=0, Longitude=0),
+            ],
+            "experiences": [row("experiences", 1, Room=3, Player=1, Rating=0)],
+            "lists": [row("lists", 1, Name="Favorites")],
+            "listItems": [row("listItems", 1, List=1, Room=3, Order=0)],
+        }
+
+        records = build_snapshots(document(**changes), ATTACHMENTS)
+
+        self.assertNotIn("Coordinates", records["locations"][1]["fields"])
+        self.assertNotIn("Rating", records["experiences"][0]["fields"])
+        self.assertNotIn("Order", records["listItems"][0]["fields"])
+        self.assertEqual(records["rooms"][0]["fields"]["Time Left"], 0)
+
     def test_supplies_every_field_the_site_reads(self):
         catalog = (Path(__file__).parent.parent / "lib" / "catalog.js").read_text(encoding="utf-8")
         read = set(re.findall(r"fields\.get\('([^']+)'\)", catalog))

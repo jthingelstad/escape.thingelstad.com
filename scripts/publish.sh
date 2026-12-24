@@ -12,7 +12,7 @@ set -euo pipefail
 
 site="https://escape.thingelstad.com"
 github="jthingelstad/escape.thingelstad.com"
-data=(src/_data/airtable src/images/rooms)
+data=(src/_data/airtable src/_data/roomRouteAliases.json src/images/rooms)
 
 fail() { echo "Error: $*" >&2; exit 1; }
 

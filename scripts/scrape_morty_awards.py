@@ -431,6 +431,14 @@ def main():
 
         elapsed = time.time() - phase1_start
         print(f"\nScraping complete in {elapsed:.0f}s", flush=True)
+        if args.room:
+            # One room scraped again replaces that room, not everything scraped before it.
+            cached = load_cache()
+            if cached is not None:
+                scraped = {room["morty_id"] for room in rooms}
+                kept = {m: awards for m, awards in cached[0].items() if m not in scraped}
+                morty_awards = {**kept, **morty_awards}
+                errors = [e for e in cached[1] if e[0] not in scraped] + errors
         save_cache(morty_awards, errors)
     else:
         cached = load_cache()

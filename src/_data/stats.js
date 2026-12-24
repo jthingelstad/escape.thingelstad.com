@@ -133,10 +133,10 @@ function buildStats(allRooms) {
       playerCountSamples += 1;
     }
 
+    favoriteVoteCount += room.ratingSummary.bestThingsCount;
     if (room.ratingSummary.count > 0) {
       ratedRoomCount += 1;
       totalRatings += room.ratingSummary.count;
-      favoriteVoteCount += room.ratingSummary.bestThingsCount;
       if (room.ratingSummary.average != null) {
         totalRatingValue += room.ratingSummary.average * room.ratingSummary.count;
       }
