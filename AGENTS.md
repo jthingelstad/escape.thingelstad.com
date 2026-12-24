@@ -219,7 +219,7 @@ identity** with `npm run infra -- certificate|site|delivery` (`--plan` prints th
   through to `thingelstad.com`'s CAA, which allows `amazon.com`, then pointed it at CloudFront.
 - `escape-site`: a private, versioned bucket (old versions kept 90 days) behind CloudFront with origin
   access control; AWS's CachingOptimized policy (no query string in the key, so filter URLs and `?ref=`
-  share one copy of a page); security headers plus `Access-Control-Allow-Origin: *` as Pages sent;
+  share one copy of a page); security headers, a Content-Security-Policy (`CONTENT_SECURITY_POLICY` in `infra/templates.mjs`: it names every outside host a page loads from, so a new one needs the policy changed and the stack deployed first; the built-site test fails until then) plus `Access-Control-Allow-Origin: *` as Pages sent;
   403/404 serve `/404.html`; no CloudWatch alarm (the 5xx alarm was retired 2026-11-03); access logs to the CloudWatch log group `/escape/web-access`,
   kept 24 months (731 days), with no client IP or query string (the other sites' shape). The alias and
   certificate attach only once the certificate is ISSUED (rerun `npm run infra -- site`). The
