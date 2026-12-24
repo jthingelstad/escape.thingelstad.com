@@ -717,6 +717,8 @@
 .stats-jump-nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  margin-block: var(--space-5);
   gap: 0.55rem;
   padding: 0.65rem;
   border: 1px solid var(--color-line);
@@ -857,6 +859,13 @@
   height: 0.65rem;
   border-radius: 999px;
 }
+
+/* The status classes' own ground is a faint tint; a legend dot shows the marker's colour
+   (STATUS_CONFIG in src/js/data.js). */
+.map-legend-dot.status-escaped { background: #4CAF50; }
+.map-legend-dot.status-try-again { background: #EF4444; }
+.map-legend-dot.status-completed { background: #6B7280; }
+.map-legend-dot.status-scheduled { background: #5AA9FF; }
 
 @media (max-width: 900px) {
   .page-intro-home {
