@@ -257,7 +257,9 @@ permalink: /room/{{ room.slug }}/
     {% endif %}
 
     {% if room.stats.relatedRooms.length > 0 %}
-    <section class="room-related-section" id="related-rooms">
+    {#- "all": plain ignore still let Pagefind take a related room's photo, and its
+        alt text, as this page's own when the room has no photo. #}
+    <section class="room-related-section" id="related-rooms" data-pagefind-ignore="all">
       <div class="section-header">
         <h2>Related Rooms <a class="heading-anchor" href="#related-rooms" aria-label="Link to Related Rooms">#</a></h2>
       </div>
