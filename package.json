@@ -34,6 +34,7 @@
     "@aws-sdk/client-sts": "^3.1157.0",
     "html-minifier-terser": "^7.2.0",
     "jsdom": "^30.0.1",
+    "markdown-it": "^14.3.3",
     "microformats-parser": "^2.0.6",
     "pagefind": "^1.5.2"
   },
