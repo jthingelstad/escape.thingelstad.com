@@ -68,7 +68,7 @@ bodyClass: page-home
             {% for trip in catalog.featured.trips %}
               <a href="{{ trip | entityUrl('trip') }}" class="feature-tile feature-tile-trip" data-tinylytics-event="home.view-trip" data-tinylytics-event-value="{{ trip.name }}">
                 <h3>{{ trip.name }}</h3>
-                <p>{{ trip.roomCount }} room{{ '' if trip.roomCount == 1 else 's' }}</p>
+                <p>{{ trip | tripRoomWords }}</p>
               </a>
             {% endfor %}
           </div>
