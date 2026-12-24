@@ -21,7 +21,7 @@ const cf = {
   }),
 };
 const handler = new Function("cf", viewerRequestCode.replace("import cf from 'cloudfront';", "") + "\nreturn handler;")(cf);
-const request = (uri, querystring = {}) => handler({ request: { uri, querystring } });
+const request = (uri, querystring = {}, method = 'GET') => handler({ request: { method, uri, querystring } });
 
 test("a legacy room route is a 301 to the room, keeping the query", async () => {
   const r = await request("/room/9-barber-shop/", { ref: { value: "old-bookmark" } });
@@ -29,6 +29,28 @@ test("a legacy room route is a 301 to the room, keeping the query", async () => 
   assert.equal(r.headers.location.value, "/room/2017-06-29/barber-shop/?ref=old-bookmark");
   const alias = await request("/room/2026-07-22/pharoahs-tomb/");
   assert.equal(alias.headers.location.value, "/room/2026-07-22/pharaohs-tomb/");
+});
+
+test('a path with extra leading slashes never redirects off the site', async () => {
+  // "//example.com/x" plus the slash rule would be "Location: //example.com/x/": another host.
+  for (const [uri, to] of [
+    ['//example.com/x', '/example.com/x'],
+    ['///example.com/x/', '/example.com/x/'],
+    ['/' + String.fromCharCode(92) + 'example.com/x', '/example.com/x'],
+    ['//', '/'],
+  ]) {
+    const r = await request(uri, { ref: { value: 'x' } });
+    assert.equal(r.statusCode, 301, uri);
+    assert.equal(r.headers.location.value, `${to}?ref=x`, uri);
+  }
+});
+
+test('a CORS preflight is answered at the edge, where S3 would refuse it', async () => {
+  const r = await request('/rooms.json', {}, 'OPTIONS');
+  assert.equal(r.statusCode, 204);
+  assert.equal(r.headers['access-control-allow-origin'].value, '*');
+  assert.equal(r.headers['access-control-allow-methods'].value, 'GET, HEAD');
+  assert.equal((await request('/rooms.json', {}, 'HEAD')).uri, '/rooms.json');
 });
 
 test("a legacy route without its slash goes straight to the room", async () => {
