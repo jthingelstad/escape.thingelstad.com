@@ -210,7 +210,9 @@ unit test fails when the committed JSON is stale) and deployed **from this Mac a
 identity** with `npm run infra -- certificate|site|delivery` (`--plan` prints the change set and stops).
 `infra/deployment.json` records their names, tags and outputs.
 
-- `escape-certificate`: the ACM certificate, validated by a CNAME at Namecheap. DNS is Jamie's to edit.
+- `escape-certificate`: the ACM certificate, validated by a CNAME. That record and the `escape` record
+  are code in the Route 53 zone stack, `projects-sysadmin/config/dns-thingelstad-com-stack.yaml` (at
+  Namecheap until the zone moved): change them there, never in a console.
   Keep the validation record: renewal needs it. ACM checks CAA along the `escape` record's CNAME chain,
   and GitHub's CAA refuses Amazon, so while `escape` pointed at `jthingelstad.github.io` no certificate
   could issue. Jamie deleted the record for the validation (a short outage), letting the check fall
@@ -236,7 +238,7 @@ viewer-request function (`infra/viewer-request.mjs`) answers those paths with a 
 string. The same function sends a bare path to its slash form and serves `index.html` for directory
 URLs; the extensionless files it passes through are listed in its `FILES` (none today). The
 meta-refresh pages are still built (the test reads the map from them) but never reached. `tests/e2e/built-site.cjs` (`npm run test:e2e`, after
-`npm run build`; both workflows run it) keeps the map equal to the redirect pages and `FILES` equal to
+`npm run build`; `deploy.yml` runs it) keeps the map equal to the redirect pages and `FILES` equal to
 the build.
 
 **Content types and caching** are set per file by `scripts/publish-plan.mjs`. `/feed.xml` (Atom) and
