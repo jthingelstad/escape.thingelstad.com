@@ -104,3 +104,16 @@ test('real room details preserve chronological navigation and company comparison
   assert.equal(last.stats.companyTotal, sameCompany.length);
   assert.equal(last.stats.companyWins, companyWins.length);
 });
+
+test('the time comparison is with our other rooms, and a tie is not more time', () => {
+  const timed = buildRoomDetail()
+    .filter((room) => room.status !== 'Scheduled' && room.timeLeft != null)
+    .sort((left, right) => left.timeLeft - right.timeLeft);
+  const least = timed.filter((room) => room.timeLeft === timed[0].timeLeft);
+
+  least.forEach((room) => assert.equal(room.stats.timePercentile, 0, room.slug));
+  timed.forEach((room) => {
+    const beaten = timed.filter((other) => other.timeLeft < room.timeLeft).length;
+    assert.equal(room.stats.timePercentile, Math.round((beaten / (timed.length - 1)) * 100), room.slug);
+  });
+});

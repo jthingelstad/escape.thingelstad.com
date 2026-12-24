@@ -73,9 +73,10 @@ function buildRoomDetail() {
 
   return allRooms.map((room, index) => {
     let timePercentile = null;
-    if (room.timeLeft != null && sortedTimes.length > 0) {
-      const rank = sortedTimes.filter((value) => value <= room.timeLeft).length;
-      timePercentile = Math.round((rank / sortedTimes.length) * 100);
+    // The share of our other timed rooms that ended with less time: not the room itself, nor a tie.
+    if (room.timeLeft != null && room.status !== 'Scheduled' && sortedTimes.length > 1) {
+      const beaten = sortedTimes.filter((value) => value < room.timeLeft).length;
+      timePercentile = Math.round((beaten / (sortedTimes.length - 1)) * 100);
     }
 
     const previousRoom = index > 0

@@ -77,10 +77,14 @@ test('feed entries use human titles and narrative summaries', () => {
   );
 });
 
-test('feed result language reflects completed and try-again outcomes', () => {
+test('feed result language reflects the outcome and the clock', () => {
   assert.equal(
     describeResult(makeRoom({ number: 1, date: '2025-01-01', status: 'Completed', timeLeft: -12.2 })),
     'The team completed it after running 12 minutes, 12 seconds over.'
+  );
+  assert.equal(
+    describeResult(makeRoom({ number: 3, date: '2025-01-03', status: 'Escaped', timeLeft: -3.42 })),
+    'The team escaped after running 3 minutes, 25 seconds over.'
   );
   assert.equal(
     describeResult(makeRoom({ number: 2, date: '2025-01-02', status: 'Try again', timeLeft: -5 })),
