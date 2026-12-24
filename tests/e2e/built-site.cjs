@@ -97,3 +97,41 @@ test('every script and stylesheet from unpkg or jsDelivr is an exact file with a
   }
   assert.ok(found >= 9, `only ${found} CDN tags found: has the pattern stopped matching?`);
 });
+
+test('every page loads only from hosts the Content-Security-Policy names', async () => {
+  const { site, CONTENT_SECURITY_POLICY } = await import('../../infra/templates.mjs');
+  const sent = site.Resources.Headers.Properties.ResponseHeadersPolicyConfig.SecurityHeadersConfig.ContentSecurityPolicy;
+  assert.deepEqual(sent, { ContentSecurityPolicy: CONTENT_SECURITY_POLICY, Override: true });
+  const policy = Object.fromEntries(CONTENT_SECURITY_POLICY.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1)]));
+  for (const directive of Object.values(policy)) assert.ok(!directive.includes('*') && !directive.includes('https:'));
+  const allowed = (directive, url) => {
+    if (url.startsWith('data:')) return policy[directive].includes('data:');
+    if (!/^(https?:)?\/\//.test(url)) return true;
+    return policy[directive].includes(new URL(url, 'https://x').origin);
+  };
+  const kinds = [
+    ['script-src', /<script\b[^>]*?\ssrc="?([^"\s>]+)/g],
+    ['style-src', /<link\b[^>]*rel="?stylesheet"?[^>]*?\shref="?([^"\s>]+)/g],
+    ['img-src', /<img\b[^>]*?\ssrc="?([^"\s>]+)/g],
+    ['form-action', /<form\b[^>]*?\saction="?([^"\s>]+)/g]
+  ];
+  let pages = 0;
+  for (const file of files.filter((f) => f.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    pages += 1;
+    assert.doesNotMatch(html, /<(iframe|object|embed|base)\b/, `${file} has a frame, plugin or base element`);
+    for (const [directive, pattern] of kinds) {
+      for (const [, url] of html.matchAll(pattern)) assert.ok(allowed(directive, url), `${file} loads ${url}, which ${directive} does not allow`);
+    }
+  }
+  assert.ok(pages > 200);
+  // What the page scripts fetch or draw from another host.
+  for (const file of files.filter((f) => /^js\/.*\.js$/.test(f))) {
+    const code = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    for (const [url] of code.matchAll(/https:\/\/[a-z0-9.{}-]+\.[a-z]+\/[^"'`\s)]*/g)) {
+      const origin = new URL(url.replace(/\{[a-z]\}\./, '')).origin;
+      if (/\.(png|jpg|svg)/.test(url)) assert.ok(policy['img-src'].includes(origin), `${file} draws ${url}`);
+      else if (/\.json/.test(url)) assert.ok(policy['connect-src'].includes(origin), `${file} fetches ${url}`);
+    }
+  }
+});

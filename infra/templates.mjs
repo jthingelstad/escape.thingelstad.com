@@ -24,6 +24,25 @@ const custom = (a, b) => ({ 'Fn::If': ['CustomDomain', a, b] });
 // one cached copy; it honours the Cache-Control each object is uploaded with.
 const CACHING_OPTIMIZED = '658327ea-f89d-4fab-a63d-7e88639e58f6';
 
+// The Content-Security-Policy every response carries. Every page has a small inline script and the
+// redirect pages are one, so scripts and styles keep 'unsafe-inline'; the policy names the hosts
+// instead. Outside the site's own files: Tinylytics (script, widget scripts, counts), Leaflet from
+// unpkg with OpenStreetMap's tiles (the map and trip pages), d3 and the atlas files from jsDelivr (the
+// stats page), Google Fonts, and Pagefind's WebAssembly. No frames, no plugins, forms only to the site.
+// tests/e2e/built-site.cjs fails when a built page loads from a host that is not here.
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://tinylytics.app https://unpkg.com https://cdn.jsdelivr.net 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
+  "img-src 'self' data: https://tile.openstreetmap.org https://unpkg.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "connect-src 'self' https://tinylytics.app https://cdn.jsdelivr.net",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'"
+].join('; ');
+
 const template = (Description, Resources, Outputs, extra = {}) => ({
   AWSTemplateFormatVersion: '2010-09-09',
   Description,
@@ -139,6 +158,7 @@ export const site = template(
             OriginOverride: true
           },
           SecurityHeadersConfig: {
+            ContentSecurityPolicy: { ContentSecurityPolicy: CONTENT_SECURITY_POLICY, Override: true },
             ContentTypeOptions: { Override: true },
             FrameOptions: { FrameOption: 'SAMEORIGIN', Override: true },
             ReferrerPolicy: { ReferrerPolicy: 'strict-origin-when-cross-origin', Override: true },
