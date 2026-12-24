@@ -127,6 +127,11 @@ FIELDS = {
 }
 
 
+# Ratings run from half a star up and list positions from 1, so a 0 there is an untouched cell and
+# not an answer. Time Left is not here: 0 is a room finished right at the buzzer.
+ZERO_IS_EMPTY = {("experiences", "Rating"), ("listItems", "Order")}
+
+
 def row_ids(value):
     """A Ref's or RefList's row ids. Grist gives a list as ["L", 1, 2] and no reference as 0."""
     if isinstance(value, list):
@@ -181,7 +186,7 @@ def build_snapshots(tables, attachments, existing_photos=()):
                     value = [ids[convert[1]][ref_id] for ref_id in row_ids(value)]
                 elif convert == "coordinates":
                     pair = (value, row["fields"]["Longitude"])
-                    value = None if None in pair else f"{pair[0]}, {pair[1]}"
+                    value = None if None in pair or pair == (0, 0) else f"{pair[0]}, {pair[1]}"
                 elif convert == "photo":
                     value = [
                         {
@@ -194,6 +199,9 @@ def build_snapshots(tables, attachments, existing_photos=()):
                     ]
                 elif convert and value is not None:
                     value = convert(value)
+                # A number cell nobody has filled in is 0 in Grist.
+                if value == 0 and (name, field) in ZERO_IS_EMPTY:
+                    continue
                 # Airtable leaves an empty field out of a record.
                 if value is None or value is False or value == "" or value == []:
                     continue
