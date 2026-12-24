@@ -77,3 +77,23 @@ test('every page loads the Tinylytics script once, and none the old embed', () =
     assert.match(tags[0], /\sdefer[\s=>]/, file);
   }
 });
+
+test('every script and stylesheet from unpkg or jsDelivr is an exact file with an integrity hash', () => {
+  // Subresource integrity (2026-12-24): the browser refuses a CDN file whose bytes changed. The hash
+  // is of the exact file, so the URL names an exact version, and on jsDelivr a file the package
+  // really holds (it writes ".min.js" files on the fly when there is none, and those may change).
+  // To change a library: curl -s <url> | openssl dgst -sha384 -binary | openssl base64 -A
+  let found = 0;
+  for (const file of files.filter((f) => f.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const tags = html.match(/<(?:script|link)\b[^>]*\b(?:src|href)="?https:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net)\/[^>]*>/g) ?? [];
+    for (const tag of tags) {
+      if (/^<link\b/.test(tag) && !/\srel="?stylesheet/.test(tag)) continue;
+      found++;
+      assert.match(tag, /\sintegrity="?sha384-[A-Za-z0-9+/]{64}"?[\s>]/, `${file}: no integrity on ${tag}`);
+      assert.match(tag, /\scrossorigin="?anonymous"?[\s>]/, `${file}: no crossorigin="anonymous" on ${tag}`);
+      assert.match(tag, /\/(?:npm\/)?[a-z0-9.-]+@\d+\.\d+\.\d+\/[^"\s>]+\.(?:js|css)"?[\s>]/, `${file}: not an exact version and file: ${tag}`);
+    }
+  }
+  assert.ok(found >= 9, `only ${found} CDN tags found: has the pattern stopped matching?`);
+});

@@ -16,7 +16,7 @@ permalink: /trip/{{ trip.slug }}/
 
 {% block head %}
   {% if trip.mapStops.length > 0 %}
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
   {% endif %}
 {% endblock %}
 
@@ -75,7 +75,7 @@ permalink: /trip/{{ trip.slug }}/
   </script>
   {% endif %}
   {% if trip.mapStops.length > 0 %}
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
   <script id="trip-map-data" type="application/json">{{ trip.mapStops | dump | safe }}</script>
   <script type="module" src="{{ '/js/trip.js' | cacheBust }}"></script>
   {% endif %}
