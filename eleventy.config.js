@@ -1,4 +1,3 @@
-const htmlmin = require("html-minifier-terser");
 const MarkdownIt = require("markdown-it");
 const fs = require("fs");
 const path = require("path");
@@ -46,19 +45,6 @@ module.exports = function(eleventyConfig) {
     } catch {
       return url;
     }
-  });
-
-  eleventyConfig.addTransform("htmlmin", async function(content) {
-    if ((this.page.outputPath || "").endsWith(".html")) {
-      return await htmlmin.minify(content, {
-        useShortDoctype: true,
-        removeComments: true,
-        collapseWhitespace: true,
-        minifyCSS: true,
-        minifyJS: true
-      });
-    }
-    return content;
   });
 
   eleventyConfig.addPassthroughCopy("src/css");
