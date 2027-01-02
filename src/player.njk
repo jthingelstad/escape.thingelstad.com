@@ -8,10 +8,10 @@ permalink: /player/{{ player.slug }}/
 ---
 {% extends "base.njk" %}
 
-{% block pageTitle %}{{ player.name }} — Featured Player{% endblock %}
-{% block metaDescription %}Featured player page for {{ player.name }} with room history, recent plays, and notes.{% endblock %}
-{% block socialTitle %}{{ player.name }} — Featured Player - Escaping Things{% endblock %}
-{% block socialDescription %}Explore {{ player.name }}'s escape room history, recent notes, lists, and team statistics.{% endblock %}
+{% block pageTitle %}{{ player.name }} — Player{% endblock %}
+{% block metaDescription %}The escape rooms {{ player.name }} has played with the Escaping Things team.{% endblock %}
+{% block socialTitle %}{{ player.name }} — Player - Escaping Things{% endblock %}
+{% block socialDescription %}The escape rooms {{ player.name }} has played with the Escaping Things team.{% endblock %}
 
 {% block content %}
   <main class="container page-content featured-detail-page" id="main-content" data-pagefind-body data-pagefind-meta="type:player">

@@ -9,10 +9,10 @@ permalink: /trip/{{ trip.slug }}/
 {% extends "base.njk" %}
 {% from "room-card.njk" import roomCard %}
 
-{% block pageTitle %}{{ trip.name }} — Featured Trip{% endblock %}
-{% block metaDescription %}Featured trip page for {{ trip.name }} with the rooms and places attached to it.{% endblock %}
-{% block socialTitle %}{{ trip.name }} — Featured Trip - Escaping Things{% endblock %}
-{% block socialDescription %}Follow {{ trip.name }} in room order, with its route, places, and linked room details.{% endblock %}
+{% block pageTitle %}{{ trip.name }} — Trip{% endblock %}
+{% block metaDescription %}{{ trip.name }}: the escape rooms we played, in order, with a map.{% endblock %}
+{% block socialTitle %}{{ trip.name }} — Trip - Escaping Things{% endblock %}
+{% block socialDescription %}{{ trip.name }}: the escape rooms we played, in order, with a map.{% endblock %}
 
 {% block head %}
   {% if trip.mapStops.length > 0 %}

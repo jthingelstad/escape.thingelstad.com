@@ -7,7 +7,7 @@ permalink: /stats/
 
 {% macro countTable(caption, entries, labelHeading) %}
 <details class="chart-data-table">
-  <summary>View data table</summary>
+  <summary>See the numbers</summary>
   <div class="table-scroll">
     <table>
       <caption class="sr-only">{{ caption }}</caption>
@@ -48,10 +48,10 @@ permalink: /stats/
       </div>
       <div class="charts-grid">
         <div class="chart-card chart-card-time full-width">
-          <h3>Cumulative rooms</h3>
+          <h3>Total rooms</h3>
           <p class="chart-subtitle" id="chart-cumulative-description">Green for wins, red for losses. Dots mark every 25th room.</p>
           <div class="chart-canvas-wrap chart-canvas-wrap-time">
-            <canvas id="chart-cumulative" role="img" aria-describedby="chart-cumulative-description">Cumulative room total by date and outcome.</canvas>
+            <canvas id="chart-cumulative" role="img" aria-describedby="chart-cumulative-description">Total rooms over time, with wins and losses.</canvas>
           </div>
         </div>
 
@@ -59,18 +59,18 @@ permalink: /stats/
           <h3>Time left</h3>
           <p class="chart-subtitle" id="chart-times-description">Minutes left on the clock. Below zero, we went over; striped bars went further over than the chart shows.</p>
           <div class="chart-canvas-wrap chart-canvas-wrap-time">
-            <canvas id="chart-times" role="img" aria-describedby="chart-times-description">Time remaining for every room with a recorded result.</canvas>
+            <canvas id="chart-times" role="img" aria-describedby="chart-times-description">Time left in every room where we have a time.</canvas>
           </div>
         </div>
 
         <div class="chart-card chart-card-standard">
           <h3>Rooms per year</h3>
-          <p class="chart-subtitle" id="chart-rooms-year-description">Green for escaped, red for try again, grey for completed.</p>
+          <p class="chart-subtitle" id="chart-rooms-year-description">Green for escaped, red for try again, gray for completed.</p>
           <div class="chart-canvas-wrap chart-canvas-wrap-standard">
             <canvas id="chart-rooms-year" role="img" aria-describedby="chart-rooms-year-description">Rooms per year by outcome.</canvas>
           </div>
           <details class="chart-data-table">
-            <summary>View data table</summary>
+            <summary>See the numbers</summary>
             <div class="table-scroll">
               <table>
                 <caption class="sr-only">Rooms per year by outcome</caption>
@@ -93,7 +93,7 @@ permalink: /stats/
           </div>
           {% set monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}
           <details class="chart-data-table">
-            <summary>View data table</summary>
+            <summary>See the numbers</summary>
             <div class="table-scroll"><table><caption class="sr-only">Rooms by month</caption><thead><tr><th scope="col">Month</th><th scope="col">Rooms</th></tr></thead><tbody>{% for count in stats.charts.monthly %}<tr><th scope="row">{{ monthNames[loop.index0] }}</th><td>{{ count }}</td></tr>{% endfor %}</tbody></table></div>
           </details>
         </div>
@@ -117,14 +117,14 @@ permalink: /stats/
         </div>
         <div class="chart-card chart-card-standard">
           <h3>Awards</h3>
-          <div class="chart-canvas-wrap chart-canvas-wrap-standard"><canvas id="chart-awards" role="img" aria-label="Rooms grouped by award recognition.">Rooms grouped by award recognition.</canvas></div>
-          {{ countTable('Rooms grouped by award recognition', stats.charts.awards, 'Award') }}
+          <div class="chart-canvas-wrap chart-canvas-wrap-standard"><canvas id="chart-awards" role="img" aria-label="Rooms by award.">Rooms by award.</canvas></div>
+          {{ countTable('Rooms by award', stats.charts.awards, 'Award') }}
         </div>
         <div class="chart-card chart-card-standard">
           <h3>Ratings</h3>
           <p class="chart-subtitle" id="chart-ratings-description">Each room's average team rating, out of 5.</p>
           <div class="chart-canvas-wrap chart-canvas-wrap-standard"><canvas id="chart-ratings" role="img" aria-describedby="chart-ratings-description">Room rating distribution.</canvas></div>
-          <details class="chart-data-table"><summary>View data table</summary><div class="table-scroll"><table><caption class="sr-only">Room rating distribution</caption><thead><tr><th scope="col">Rating</th><th scope="col">Rooms</th></tr></thead><tbody>{% for label in stats.charts.ratingDistribution.labels %}<tr><th scope="row">{{ label }}</th><td>{{ stats.charts.ratingDistribution.counts[loop.index0] }}</td></tr>{% endfor %}</tbody></table></div></details>
+          <details class="chart-data-table"><summary>See the numbers</summary><div class="table-scroll"><table><caption class="sr-only">Room rating distribution</caption><thead><tr><th scope="col">Rating</th><th scope="col">Rooms</th></tr></thead><tbody>{% for label in stats.charts.ratingDistribution.labels %}<tr><th scope="row">{{ label }}</th><td>{{ stats.charts.ratingDistribution.counts[loop.index0] }}</td></tr>{% endfor %}</tbody></table></div></details>
         </div>
       </div>
     </section>

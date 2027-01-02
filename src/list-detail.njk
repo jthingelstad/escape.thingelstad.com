@@ -9,9 +9,9 @@ permalink: /list/{{ list.slug }}/
 {% extends "base.njk" %}
 
 {% block pageTitle %}{{ list.name }} — List{% endblock %}
-{% block metaDescription %}{{ list.name }} list with curated escape room picks and notes.{% endblock %}
-{% block socialTitle %}{{ list.name }} — Curated List - Escaping Things{% endblock %}
-{% block socialDescription %}Explore {{ list.name }}, a curated list of {{ list.entries.length }} escape room{{ '' if list.entries.length == 1 else 's' }} with notes and room details.{% endblock %}
+{% block metaDescription %}{{ list.entries.length }} escape room{{ '' if list.entries.length == 1 else 's' }} we've ranked.{% endblock %}
+{% block socialTitle %}{{ list.name }} — List - Escaping Things{% endblock %}
+{% block socialDescription %}{{ list.entries.length }} escape room{{ '' if list.entries.length == 1 else 's' }} we've ranked.{% endblock %}
 {% block socialImage %}{% if list.entries[0] and list.entries[0].room.photo %}https://escape.thingelstad.com/images/rooms/{{ list.entries[0].room.photo }}{% else %}https://escape.thingelstad.com/images/room-no-photo.png{% endif %}{% endblock %}
 
 {% block content %}
