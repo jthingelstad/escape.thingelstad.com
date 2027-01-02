@@ -92,7 +92,7 @@ function renderCumulativeStreak(data) {
     type: 'line',
     data: {
       datasets: [{
-        label: 'Cumulative Rooms',
+        label: 'Total rooms',
         data: data.map((entry) => ({ x: entry.x, y: entry.y })),
         pointRadius: data.map((entry) => entry.y % 25 === 0 ? 5 : 0),
         pointBackgroundColor: chartColors.gold,
